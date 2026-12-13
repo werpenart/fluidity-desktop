@@ -115,9 +115,12 @@
                 last = now;
                 acc += dy;
                 if (Math.abs(acc) < 40) return;
+                // щелчок колеса ≈ 100: одна карточка за щелчок, даже если браузер прислал несколько разом
+                var steps = Math.max(1, Math.min(4, Math.round(Math.abs(acc) / 100)));
                 acc = 0;
-                setCur(i + dir);
-                bring(i + dir);
+                var to = Math.max(0, Math.min(n - 1, i + dir * steps));
+                setCur(to);
+                bring(to);
             }, { passive: false });
 
             // После стрелок, перетаскивания или тачпада фокус — на первую видимую карточку,
