@@ -380,7 +380,21 @@ body.mobui .card.mobui-card-el.mobui-press .card__view {
 
 body.mobui .card.mobui-card-el.mobui-press .card__view { transform: none !important; box-shadow: 0 0 dk(8px) rgba(0, 0, 0, 0.32) !important; }
 /* Увеличена карточка в фокусе ряда (fd-cur): сначала первая, дальше — под мышью */
-body.mobui .card.mobui-card-el.fd-cur .card__view { transform: scale(1.0588) !important; }
+body.mobui .card.mobui-card-el.fd-cur .card__view { transform: perspective(dk(1600px)) rotateX(var(--fd-rx, 0deg)) rotateY(var(--fd-ry, 0deg)) scale(1.0588) !important; }
+
+/* Эффект Apple TV (мышь): наклон к курсору быстрее, без задержки; блик за курсором */
+body.mobui .card.mobui-card-el .card__view.fd-tilt { transition: transform 0.12s ease-out !important; }
+.fd-glare {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--fd-gx, 50%) var(--fd-gy, 50%), rgba(255, 255, 255, var(--fd-go, 0.2)), rgba(255, 255, 255, 0) 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+body.mobui .card.mobui-card-el.fd-cur .card__view.fd-tilt .fd-glare { opacity: 1; }
 /* Карточка, на которой сейчас фокус пульта, — ещё и «приподнята» тенью (как на Apple TV),
    чтобы отличалась от увеличенных карточек в других рядах */
 body.mobui .card.mobui-card-el.focus .card__view { box-shadow: 0 dk(24px) dk(56px) rgba(0, 0, 0, 0.72) !important; }
@@ -441,7 +455,7 @@ body.mobui .mobui-line--wide .card.mobui-card-el .card__view { height: dk(248px)
 body.mobui .mobui-line--wide .card.mobui-card-el > :not(.card__view) { display: none !important; }
 
 /* При наведении — только увеличение (440 → 460), без рамки */
-body.mobui .mobui-line--wide .card.mobui-card-el.fd-cur .card__view { transform: scale(1.04545) !important; }
+body.mobui .mobui-line--wide .card.mobui-card-el.fd-cur .card__view { transform: perspective(dk(1600px)) rotateX(var(--fd-rx, 0deg)) rotateY(var(--fd-ry, 0deg)) scale(1.04545) !important; }
 
 body.mobui .mobui-line--wide .mobui-wide-img { border-radius: dk(16px); }
 

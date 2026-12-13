@@ -8,7 +8,7 @@
     //    за краем кнопок — соседний слайд;
     //  • шапка — свои кнопки вместо кнопок Lampa;
     //  • пока фокус на первом ряду, слайдер остаётся на экране (страница не уезжает вверх);
-    //  • в каждом ряду увеличена карточка, на которой фокус был последним (сначала первая).
+    //  • увеличена одна карточка — в активном ряду (фокус пульта или мышь).
     var TV = {
         init: function () {
             var self = this;
@@ -190,11 +190,11 @@
             });
         },
 
-        // --- Увеличенная карточка ряда: та, где фокус был последним (сначала первая)
+        // --- Увеличенная карточка: одна на экране — в активном ряду, где сейчас фокус пульта
+        // или мышь. Мышь ушла из ряда — в нём ничего не увеличено
         cards: function () {
             var mark = function (card) {
-                var row = $(card).closest('.scroll__body');
-                row.children('.card.fd-cur').not(card).removeClass('fd-cur');
+                $('.items-line .card.fd-cur').not(card).removeClass('fd-cur');
                 $(card).addClass('fd-cur');
             };
             // Lampa ставит фокус классом focus (пульт, колесо, мышь) — следим за классом
@@ -206,12 +206,51 @@
                     }
                 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
             } catch (e) { }
-            setInterval(function () {
-                $('.items-line .scroll__body').each(function () {
-                    var c = $(this).children('.card');
-                    if (c.length && !c.filter('.fd-cur').length) c.first().addClass('fd-cur');
+            // фокус ушёл из рядов (на слайдер, в шапку) — увеличенных карточек нет
+            try {
+                Lampa.Controller.listener.follow('toggle', function (e) {
+                    if (e.name !== 'items_line') $('.items-line .card.fd-cur').removeClass('fd-cur');
                 });
-            }, 500);
+            } catch (e) { }
+            // Эффект Apple TV для мыши: карточка под курсором наклоняется к нему (до 8°),
+            // по ней скользит блик. С пульта — просто увеличение
+            var tilt = function (view, e) {
+                var r = view.getBoundingClientRect();
+                var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+                x = Math.max(0, Math.min(1, x)); y = Math.max(0, Math.min(1, y));
+                view.style.setProperty('--fd-ry', ((x - 0.5) * 16).toFixed(2) + 'deg');
+                view.style.setProperty('--fd-rx', ((0.5 - y) * 16).toFixed(2) + 'deg');
+                view.style.setProperty('--fd-gx', (x * 100).toFixed(1) + '%');
+                view.style.setProperty('--fd-gy', (y * 100).toFixed(1) + '%');
+                var dist = Math.min(1, Math.sqrt((x - 0.5) * (x - 0.5) + (y - 0.5) * (y - 0.5)) * 1.6);
+                view.style.setProperty('--fd-go', (0.12 + dist * 0.28).toFixed(2));
+                if (!view.querySelector('.fd-glare')) $(view).append('<div class="fd-glare"></div>');
+                view.classList.add('fd-tilt');
+            };
+            var flat = function (view) {
+                view.classList.remove('fd-tilt');
+                view.style.removeProperty('--fd-rx');
+                view.style.removeProperty('--fd-ry');
+            };
+            var pending = null;
+            // слушаем в фазе захвата: Lampa сама может остановить mousemove
+            var lastView = null;
+            document.addEventListener('mousemove', function (ev) {
+                var view = ev.target && ev.target.closest ? ev.target.closest('.items-line .card .card__view') : null;
+                if (lastView && lastView !== view) { flat(lastView); lastView = null; }
+                if (!view) return;
+                lastView = view;
+                if (pending) { pending.view = view; pending.ev = ev; return; }
+                pending = { view: view, ev: ev };
+                requestAnimationFrame(function () { var p = pending; pending = null; if (p) tilt(p.view, p.ev); });
+                setTimeout(function () { var p = pending; pending = null; if (p) tilt(p.view, p.ev); }, 40);
+            }, true);
+
+            $(document).on('mouseleave', '.items-line .fd-shelf', function () {
+                var en = Lampa.Controller.enabled();
+                if (!en || en.name !== 'items_line') $(this).find('.card.fd-cur').removeClass('fd-cur');
+                else $(this).find('.card.fd-cur').not('.focus').removeClass('fd-cur');
+            });
         }
     };
 
