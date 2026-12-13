@@ -164,6 +164,8 @@
             if (!Lampa.Controller.own(ln.item)) {
                 ln.item.last = cur || cards[0];
                 ln.comp.active = ln.index;
+                // фокус в ряд перевела мышь — страницу к ряду не двигаем, он и так под курсором
+                ln.comp.fdMouse = Date.now();
                 ln.item.toggle();
                 // ряд только что получил фокус — первым шагом активируем саму карточку
                 if (at < 0) return true;

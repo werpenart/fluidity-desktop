@@ -165,6 +165,7 @@
             sc.fdWrapped = true;
             var orig = sc.update;
             sc.update = function (elem, tocenter) {
+                if (Date.now() - (comp.fdMouse || 0) < 400) return;
                 try {
                     var el = elem instanceof jQuery ? elem[0] : elem;
                     var first = comp.items[1] && comp.items[1].render(true);

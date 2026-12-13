@@ -8201,6 +8201,8 @@
             if (!Lampa.Controller.own(ln.item)) {
                 ln.item.last = cur || cards[0];
                 ln.comp.active = ln.index;
+                // фокус в ряд перевела мышь — страницу к ряду не двигаем, он и так под курсором
+                ln.comp.fdMouse = Date.now();
                 ln.item.toggle();
                 // ряд только что получил фокус — первым шагом активируем саму карточку
                 if (at < 0) return true;
@@ -8434,6 +8436,7 @@
             sc.fdWrapped = true;
             var orig = sc.update;
             sc.update = function (elem, tocenter) {
+                if (Date.now() - (comp.fdMouse || 0) < 400) return;
                 try {
                     var el = elem instanceof jQuery ? elem[0] : elem;
                     var first = comp.items[1] && comp.items[1].render(true);
