@@ -116,10 +116,14 @@ body.mobui .fd-head { pointer-events: auto; }
 
 /* Слайдер начинается от самого верха экрана, под шапкой: высота блока — до заголовка
    первого ряда (893 в макете), кадр уходит ниже и растворяется за рядами */
+/* Прокрутка главной начинается от верха экрана (иначе слайдер обрезался по низу шапки),
+   шапка лежит поверх кадра */
+body.mobui:has(.activity--active .mobui-hero) .wrap__content { padding-top: 0 !important; }
+
 body.mobui .mobui-hero {
     position: relative;
     height: dk(893px);
-    margin: calc(-1 * var(--mu-head) - 11px) 0 0;
+    margin: -11px 0 0;
     overflow: visible;
 }
 
@@ -356,24 +360,24 @@ body.mobui .card.mobui-card-el .card__view::after {
     box-shadow: inset 0 dk(2px) dk(8px) rgba(255, 255, 255, 0.16), inset 0 dk(-4px) dk(8px) rgba(0, 0, 0, 0.16);
 }
 
-/* Наведение: карточка чуть больше (340 → 360) и белая рамка 2px с отступом 2px */
-body.mobui .card.mobui-card-el .card__view::before {
-    content: '';
-    display: block !important;
-    position: absolute;
-    inset: dk(-4px);
-    border: 2px solid #fff;
-    border-radius: dk(20px);
-    opacity: 0;
-    transition: opacity 0.2s;
-    pointer-events: none;
-    z-index: 4;
-    background: none !important;
+/* Наведение: карточка плавно чуть больше (340 → 360), без рамки. Своё «нажатие» мобильной
+   версии (scale 1.04) на компьютере не нужно — оно перебивало увеличение */
+body.mobui .card.mobui-card-el .card__view,
+body.mobui .card.mobui-card-el.mobui-press .card__view {
+    transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+    will-change: transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
 }
 
-body.mobui .card.mobui-card-el:hover .card__view { transform: scale(1.0588); }
-body.mobui .card.mobui-card-el:hover .card__view::before { opacity: 1; }
-body.mobui .card.mobui-card-el:hover .card__view::after { border-color: rgba(255, 255, 255, 0.24); }
+body.mobui .card.mobui-card-el.mobui-press .card__view { transform: none !important; box-shadow: 0 0 dk(8px) rgba(0, 0, 0, 0.32) !important; }
+body.mobui .card.mobui-card-el:hover .card__view,
+body.mobui .card.mobui-card-el.mobui-press:hover .card__view { transform: scale(1.0588) !important; }
+body.mobui .card.mobui-card-el.focus .card__view::after,
+body.mobui .card.mobui-card-el.hover .card__view::after { border-color: rgba(255, 255, 255, 0.24); }
+
+/* Список просмотренных серий, который Lampa показывает над карточкой при наведении, — не нужен */
+body.mobui .card-watched { display: none !important; }
 
 body.mobui .card.mobui-card-el .mobui-badges { left: dk(16px); top: dk(16px); gap: dk(8px); }
 
@@ -418,7 +422,8 @@ body.mobui .mobui-line--wide .card.mobui-card-el .card__view { height: dk(248px)
 body.mobui .mobui-line--wide .card.mobui-card-el > :not(.card__view) { display: none !important; }
 
 /* При наведении — только увеличение (440 → 460), без рамки */
-body.mobui .mobui-line--wide .card.mobui-card-el:hover .card__view { transform: scale(1.04545); }
+body.mobui .mobui-line--wide .card.mobui-card-el:hover .card__view,
+body.mobui .mobui-line--wide .card.mobui-card-el.mobui-press:hover .card__view { transform: scale(1.04545) !important; }
 
 body.mobui .mobui-line--wide .mobui-wide-img { border-radius: dk(16px); }
 
@@ -445,9 +450,17 @@ body.mobui .mobui-line--wide .mobui-badge {
     font: 500 dk(14px)/dk(16px) var(--mu-mono);
 }
 
+/* Логотип названия: тень под ним, чтобы читался и на светлом, и на кадре того же цвета */
 body.mobui .mobui-line--wide .mobui-wide-logo {
     max-width: dk(336px);
     max-height: dk(78px);
+    -webkit-filter: drop-shadow(0 0 dk(2px) rgba(0, 0, 0, 0.6)) drop-shadow(0 dk(2px) dk(16px) rgba(0, 0, 0, 0.72));
+    filter: drop-shadow(0 0 dk(2px) rgba(0, 0, 0, 0.6)) drop-shadow(0 dk(2px) dk(16px) rgba(0, 0, 0, 0.72));
+}
+
+body.mobui .mobui-line--wide .mobui-wide-logo.mobui-wide-logo--light {
+    -webkit-filter: brightness(0) invert(1) drop-shadow(0 0 dk(2px) rgba(0, 0, 0, 0.6)) drop-shadow(0 dk(2px) dk(16px) rgba(0, 0, 0, 0.72));
+    filter: brightness(0) invert(1) drop-shadow(0 0 dk(2px) rgba(0, 0, 0, 0.6)) drop-shadow(0 dk(2px) dk(16px) rgba(0, 0, 0, 0.72));
 }
 
 body.mobui .mobui-line--wide .mobui-rating {
