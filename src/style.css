@@ -1,0 +1,3517 @@
+/* ==========================================================================
+   Lampa Mob UI — стили по макетам Figma «lampac» (iPhone 402×874)
+   Все правила под body.mobui, размеры в px 1:1 с макетом
+   ========================================================================== */
+
+html { overflow: hidden; height: 100%; }
+
+body.mobui {
+    --mu-glass: rgba(41, 41, 41, 0.32);
+    --mu-glass-border: rgba(255, 255, 255, 0.08);
+    --mu-text-2: rgba(255, 255, 255, 0.64);
+    --mu-text-3: rgba(255, 255, 255, 0.48);
+    --mu-dark: #292929;
+    --mu-bg: #33130e;
+    --mu-safe-top: env(safe-area-inset-top, 0px);
+    --mu-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --mu-head: 64px;
+    --mu-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mu-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    /* Под фоном с картинкой; Safari красит статус-бар цветом фона страницы —
+       берём итоговый цвет фона из макета (#33130e под затемнением 64%) */
+    background: #120705 !important;
+    font-family: var(--mu-sans);
+}
+
+body.mobui svg { display: block; }
+
+/* ---------- Фон ---------- */
+
+.mobui-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--mu-bg);
+    overflow: hidden;
+    transition: background-color 0.6s;
+}
+
+.mobui-bg__img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.6s;
+    will-change: transform;
+}
+
+.mobui-bg__img.ready { opacity: 1; }
+
+.mobui-bg__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.64);
+}
+
+body.mobui .background,
+body.mobui .navigation-bar,
+body.mobui .head__body { display: none !important; }
+
+body.mobui .wrap { position: relative; z-index: 1; }
+
+/* Без затемняющих масок Lampa по краям прокрутки — иначе под шапкой появляется «подложка» */
+body.mobui .scroll--mask {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+}
+
+/* ---------- Общие элементы ---------- */
+
+.mobui-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font: 500 10px/12px var(--mu-mono);
+    color: #fff;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.mobui-badge--big {
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 16px;
+}
+
+.mobui-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font: 500 12px/14px var(--mu-mono);
+    color: #fff;
+    white-space: nowrap;
+}
+
+.mobui-rating svg { width: 12px; height: 12px; }
+
+.mobui-rating--big {
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 16px;
+}
+
+.mobui-rating--big svg { width: 16px; height: 16px; }
+
+.mobui-sep {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.mobui-divider {
+    flex-shrink: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.mobui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 24px;
+    border-radius: 48px;
+    font: 700 14px/16px var(--mu-mono);
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobui-btn--white { background: #fff; color: var(--mu-dark); }
+.mobui-btn--ghost { background: transparent; color: #fff; }
+
+.mobui-avatar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #404979;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 400 20px/24px var(--mu-mono);
+    color: #fff;
+}
+
+.mobui-chevron svg { width: 16px; height: 16px; }
+
+/* ---------- Шапка ---------- */
+
+body.mobui .head {
+    background: transparent !important;
+    padding-top: var(--mu-safe-top);
+}
+
+.mobui-head {
+    height: var(--mu-head);
+    box-sizing: border-box;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mobui-head__leading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.mobui-head__menu {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.mobui-head__menu svg { width: 20px; height: 20px; }
+
+.mobui-head__titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mobui-head__sub { display: none; font: 600 12px/14px var(--mu-mono); color: var(--mu-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobui-head--sub .mobui-head__sub { display: block; }
+
+.mobui-head__title {
+    font: 400 24px/32px var(--mu-sans);
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mobui-head__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.mobui-head__bell { width: 40px; height: 40px; cursor: pointer; }
+.mobui-head__bell svg { width: 40px; height: 40px; }
+/* Без новых уведомлений прячем и точку, и вырез под неё в колокольчике */
+.mobui-head__bell:not(.has-new) circle { display: none; }
+.mobui-head__avatar { cursor: pointer; font-family: var(--mu-sans); font-weight: 500; line-height: 20px; }
+
+/* Контент начинается под шапкой и уходит под плавающую панель */
+body.mobui .wrap__content { padding-top: calc(var(--mu-head) + var(--mu-safe-top)) !important; }
+body.mobui .activity__body > div > .scroll > .scroll__content { padding-top: 11px; padding-bottom: calc(112px + var(--mu-safe-bottom)); }
+
+/* ---------- Ряды и карточки ---------- */
+
+body.mobui .items-line { padding-bottom: 40px; }
+
+body.mobui .items-line__head {
+    padding: 0 24px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+}
+
+body.mobui .items-line__title {
+    font: 500 20px/24px var(--mu-sans) !important;
+    color: #fff;
+    opacity: 1 !important;
+}
+
+/* Ряды с иконками (огонёк, кубок): только текст заголовка */
+body.mobui .items-line__title .full-person {
+    display: block !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+body.mobui .items-line__title .full-person__photo { display: none !important; }
+body.mobui .items-line__title .full-person__body { padding: 0 !important; margin: 0 !important; }
+
+body.mobui .items-line__title .full-person__name {
+    font: 500 20px/24px var(--mu-sans) !important;
+    color: #fff !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.mobui .items-line__title { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.mobui .items-line__more { flex-shrink: 0; margin-left: 16px; }
+
+/* «Ещё» в конце ряда дублирует кнопку в заголовке */
+body.mobui .items-line .card-more { display: none !important; }
+
+body.mobui .items-line__more {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 5px 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font: 400 14px/16px var(--mu-mono);
+    color: #fff;
+    height: auto;
+}
+
+body.mobui .items-line__more.focus,
+body.mobui .items-line__more.hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+body.mobui .items-line .scroll { padding: 0; }
+body.mobui .items-line .scroll__content { padding: 0; }
+
+body.mobui .items-line .scroll__body {
+    display: flex;
+    gap: 16px;
+    padding: 0 24px;
+    width: max-content;
+}
+/* Lampa на тач-экранах добавляет в конец ряда пустой хвост (1.5em + отступ) — из-за него
+   последняя карточка не доходила до края кнопки «Ещё». Хвост убираем, справа ровно 24px */
+body.mobui .items-line .scroll > .scroll__content > .scroll__body::after { display: none !important; }
+
+body.mobui .card.mobui-card-el {
+    width: 160px !important;
+    margin: 0 !important;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 !important;
+}
+
+body.mobui .card.mobui-card-el .card__view {
+    width: 100%;
+    height: 240px;
+    padding-bottom: 0 !important;
+    margin-bottom: 0;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+}
+
+body.mobui .card.mobui-card-el .card__view::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.16), inset 0 4px 16px rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+    z-index: 3;
+}
+
+body.mobui .card.mobui-card-el .card__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Фокус/наведение Lampa: без рамок, лёгкое увеличение */
+body.mobui .card.mobui-card-el.focus .card__view::after,
+body.mobui .card.mobui-card-el.hover .card__view::after { border-color: rgba(255, 255, 255, 0.48); }
+body.mobui .card.mobui-card-el .card__view::before { display: none !important; }
+
+/* Родные значки Lampa заменены своими */
+body.mobui .card.mobui-card-el .card__vote,
+body.mobui .card.mobui-card-el .card__type,
+body.mobui .card.mobui-card-el .card__quality,
+body.mobui .card.mobui-card-el .card__age { display: none !important; }
+
+body.mobui .card.mobui-card-el .card__icons { top: auto; bottom: 8px; right: 8px; left: auto; z-index: 2; }
+
+.mobui-badges {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    display: flex;
+    gap: 4px;
+    z-index: 2;
+}
+
+.mobui-card__rating {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 2;
+}
+
+body.mobui .card.mobui-card-el .card__title {
+    font: 600 16px/20px var(--mu-sans) !important;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    max-height: 40px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+}
+
+.mobui-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 12px/14px var(--mu-mono);
+    color: var(--mu-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.mobui-meta:empty { display: none; }
+
+/* Фильм в «Продолжить просмотр»: справа от жанра и года — время */
+.mobui-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.mobui-meta-row .mobui-meta { min-width: 0; }
+
+.mobui-time {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font: 500 12px/14px var(--mu-mono);
+    color: #fff;
+    white-space: nowrap;
+}
+
+/* Персоны (актёры) — без бейджей, круглые фото не трогаем */
+body.mobui .card.mobui-card-el.card--collection .card__view { height: auto; }
+
+/* Ряд, показанный в hero-карусели */
+body.mobui .items-line.mobui-hero-source,
+body.mobui .items-line.mobui-hidden-line { display: none !important; }
+
+/* --- Широкие карточки «Продолжить просмотр» --- */
+
+body.mobui .mobui-line--wide .card__icons { display: none !important; }
+
+body.mobui .mobui-line--wide .card.mobui-card-el { width: 240px !important; }
+body.mobui .mobui-line--wide .card.mobui-card-el .card__view { height: 136px; }
+
+.mobui-wide-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.mobui-wide-img.loaded { opacity: 1; }
+
+/* Пока кадр не загружен, постер Lampa под ним не показываем */
+body.mobui .mobui-line--wide .card__img { opacity: 0; }
+
+/* Логотип названия по центру кадра (title-logo в макете) */
+.mobui-wide-logo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    max-width: 196px;
+    max-height: 40px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+}
+
+.mobui-wide-logo.loaded { opacity: 1; }
+
+.mobui-wide-logo { z-index: 3; }
+
+/* Тёмный логотип — белый силуэт */
+.mobui-wide-logo.mobui-wide-logo--light {
+    -webkit-filter: brightness(0) invert(1);
+    filter: brightness(0) invert(1);
+}
+
+
+
+.mobui-has-progress .mobui-card__rating { bottom: 22px; }
+
+/* Глазик и прогресс на обложке справа, по центру строки рейтинга (макет Home) */
+.mobui-wide-watch {
+    position: absolute;
+    right: 12px;
+    bottom: 11px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Глазик всегда на одной линии с рейтингом: над шкалой — когда она есть */
+.mobui-has-progress .mobui-wide-watch { bottom: 25px; }
+.mobui-wide-watch--series { gap: 8px; }
+.mobui-wide-watch svg { width: 16px; height: 16px; }
+
+.mobui-wide-watch__text {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 12px/14px var(--mu-mono);
+    color: #fff;
+    white-space: nowrap;
+}
+
+.mobui-progress {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.24);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+    z-index: 2;
+}
+
+.mobui-progress > div { height: 100%; background: #fff; border-radius: 4px; }
+
+.mobui-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.mobui-title-row .card__title { -webkit-line-clamp: 1 !important; min-width: 0; }
+
+.mobui-episode {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.mobui-episode svg { width: 16px; height: 16px; }
+
+.mobui-episode__text,
+.mobui-notice__episode {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 12px/14px var(--mu-mono);
+    color: #fff;
+    white-space: nowrap;
+}
+
+/* ---------- Hero ---------- */
+
+.mobui-hero { margin-bottom: 38px; }
+
+.mobui-hero { overflow: hidden; }
+
+.mobui-hero__track {
+    display: flex;
+    touch-action: pan-y;
+    transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: transform;
+}
+
+.mobui-hero__track.dragging { transition: none; }
+
+.mobui-hero__slide {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    padding: 0 24px 24px;
+}
+
+.mobui-hero__poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 354 / 532;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* Тень из макета (hero-shadow): отдельный блок 325×166 под нижней частью постера,
+   отступы по 16px слева и справа, 4px снизу, тень 0 8 24 / 56% */
+.mobui-hero__shadow {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 4px;
+    height: 31.2%;
+    border-radius: 16px;
+    background: #d9d9d9;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.mobui-hero__poster > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 24px;
+}
+
+.mobui-hero__poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.2), inset 0 4px 16px rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+}
+
+/* Обводка из макета: 1px белый 48% в режиме наложения Overlay */
+.mobui-hero__poster::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    mix-blend-mode: overlay;
+    pointer-events: none;
+}
+
+.mobui-hero__badges {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+}
+
+.mobui-hero__rating {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    z-index: 2;
+}
+
+.mobui-hero__bottom {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 2;
+}
+
+.mobui-hero__watch {
+    width: 180px;
+    box-sizing: border-box;
+    padding: 14px 24px;
+}
+
+.mobui-hero__watch svg { width: 10px; height: 16px; }
+
+.mobui-hero__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.mobui-hero__book,
+.mobui-hero__add {
+    width: 32px;
+    height: 32px;
+    box-sizing: border-box;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.mobui-hero__book svg,
+.mobui-hero__add svg { width: 16px; height: 16px; }
+
+/* Подложка — только отклик на нажатие */
+.mobui-hero__book:active,
+.mobui-hero__add:active {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.mobui-hero__book.on path { fill: #fff; }
+
+.mobui-hero__div { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.16); }
+
+.mobui-hero__pager {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    margin: 0 auto;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.mobui-hero__dots { display: flex; align-items: center; gap: 12px; }
+
+.mobui-hero__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.48);
+    transition: width 0.3s, background 0.3s;
+    cursor: pointer;
+}
+
+.mobui-hero__dot { position: relative; overflow: hidden; }
+
+.mobui-hero__dot.active { width: 32px; }
+
+/* Заполнение активной точки по времени показа слайда */
+.mobui-hero__dot::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.mobui-hero__dot.active.run::after { animation: mobui-dot-fill 7s linear forwards; }
+.mobui-hero.holding .mobui-hero__dot.active.run::after { animation-play-state: paused; }
+.mobui-hero.paused .mobui-hero__dot.active::after { width: 100%; }
+
+@keyframes mobui-dot-fill {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+.mobui-hero__pause { width: 16px; height: 16px; cursor: pointer; }
+.mobui-hero__pause svg { width: 16px; height: 16px; }
+/* Пауза ↔ плей */
+.mobui-hero__pause svg + svg { display: none; }
+.mobui-hero.paused .mobui-hero__pause svg { display: none; }
+.mobui-hero.paused .mobui-hero__pause svg + svg { display: block; }
+
+/* ---------- Нижняя панель ---------- */
+
+.mobui-tabbar {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 24px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mobui-tabbar__back {
+    display: none;
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.mobui-tabbar__back svg { width: 24px; height: 24px; }
+.mobui-tabbar.with-back .mobui-tabbar__back { display: flex; }
+
+.mobui-tabbar__tabs {
+    flex: 1;
+    display: flex;
+    padding: 3px 4px;
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.28));
+}
+
+.mobui-tab {
+    flex: 1 0 0;
+    min-width: 0;
+    height: 48px;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--mu-text-2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.2s, color 0.2s;
+}
+
+.mobui-tab__icon svg { width: 20px; height: 20px; }
+
+.mobui-tab__label {
+    font: 700 10px/12px var(--mu-mono);
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.mobui-tab.active { background: #fff; color: var(--mu-dark); }
+
+body.player--viewing .mobui-tabbar,
+body.player--viewing .mobui-head,
+body.mobui-player-open .mobui-tabbar,
+body.mobui-player-open .mobui-head,
+body.mobui-player-open .mobui-drawer,
+body.mobui-player-open .mobui-sheet,
+body.mobui-drawer-open .mobui-tabbar,
+body.mobui-sheet-open .mobui-tabbar,
+body.settings--open .mobui-tabbar,
+body.selectbox--open .mobui-tabbar,
+body.keyboard-input--visible .mobui-tabbar { display: none; }
+
+/* ---------- Боковое меню ---------- */
+
+.mobui-drawer,
+.mobui-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.mobui-drawer.open,
+.mobui-sheet.open { visibility: visible; pointer-events: auto; }
+
+.mobui-drawer__scrim,
+.mobui-sheet__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.64);
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.mobui-drawer.open .mobui-drawer__scrim,
+.mobui-sheet.open .mobui-sheet__scrim { opacity: 1; }
+
+.mobui-drawer__panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 296px;
+    max-width: 86vw;
+    box-sizing: border-box;
+    /* Сверху 12px от статус-бара, как в макете (drawer на 74px при статус-баре 62px) */
+    padding: calc(var(--mu-safe-top) + 12px) 8px calc(var(--mu-safe-bottom) + 16px);
+    border-right: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(32px);
+    backdrop-filter: blur(32px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.mobui-drawer.open .mobui-drawer__panel { transform: none; }
+
+.mobui-drawer__body,
+.mobui-edit {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: none;
+}
+
+/* Область прокрутки — на всю ширину панели (ряд профилей гортается до самых краёв),
+   содержимое при этом на прежнем отступе 8px */
+.mobui-drawer__body { margin: 0 -8px; padding: 0 8px; }
+
+.mobui-drawer__body::-webkit-scrollbar,
+.mobui-edit::-webkit-scrollbar { display: none; }
+
+.mobui-drawer__body > .mobui-divider { margin: 0 8px; }
+
+.mobui-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 11px 8px;
+    border-radius: 24px;
+}
+
+.mobui-profile__name { font: 600 16px/20px var(--mu-sans); color: #fff; }
+
+/* Аватар-картинка (профиль из другого плагина) */
+.mobui-avatar--img { overflow: hidden; background: #2a2c30; }
+.mobui-avatar--img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* #fluidity-profiles — место для профилей других плагинов (макет: Home - Menu Open) */
+.mobui-profiles:empty { display: none; }
+.mobui-profiles__box {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 8px;
+}
+.mobui-profiles__title {
+    font: 500 12px/14px var(--mu-mono);
+    color: rgba(255, 255, 255, 0.48);
+    text-transform: uppercase;
+}
+/* Профилей много — ряд прокручивается вбок до краёв панели */
+.mobui-profiles__row {
+    display: flex;
+    gap: 16px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    scrollbar-width: none;
+}
+.mobui-profiles__row::-webkit-scrollbar { display: none; }
+.mobui-profiles__item {
+    flex-shrink: 0;
+    width: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+.mobui-profiles__pic { position: relative; width: 48px; height: 48px; }
+.mobui-profiles__avatar.mobui-avatar {
+    width: 48px;
+    height: 48px;
+    padding: 0 8px;
+    background: #606eb7;
+    font: 500 24px/32px var(--mu-sans);
+}
+.mobui-profiles__avatar.mobui-avatar--img { padding: 0; background: transparent; }
+/* Активный: вырез под галочку справа сверху (радиус 11, центр 40/8) */
+.mobui-profiles__item.active .mobui-profiles__avatar {
+    border-color: transparent;
+    -webkit-mask: radial-gradient(circle at 40px 8px, transparent 10.5px, #000 11px);
+    mask: radial-gradient(circle at 40px 8px, transparent 10.5px, #000 11px);
+}
+.mobui-profiles__check { position: absolute; top: 0; right: 0; width: 16px; height: 16px; }
+.mobui-profiles__check svg { width: 16px; height: 16px; display: block; }
+.mobui-profiles__add {
+    width: 48px;
+    height: 48px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.mobui-profiles__add svg { width: 24px; height: 24px; display: block; }
+.mobui-profiles__name {
+    width: 64px;
+    margin: 0 -8px;
+    font: 500 12px/14px var(--mu-sans);
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+}
+
+/* Меню Lampa внутри панели */
+.mobui-drawer .menu {
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mobui-drawer .menu__case { padding: 0 !important; margin: 0 !important; }
+.mobui-drawer .menu__list { padding: 0 !important; margin: 0 !important; list-style: none; }
+.mobui-drawer .menu__split { height: 1px; margin: 0 8px; padding: 0; background: rgba(255, 255, 255, 0.08); border: 0; }
+
+.mobui-drawer .menu__item {
+    display: flex !important;
+    align-items: center;
+    gap: 16px;
+    padding: 11px 15px !important;
+    margin: 0 !important;
+    border: 1px solid transparent;
+    border-radius: 16px !important;
+    background: transparent !important;
+    color: #fff !important;
+    box-shadow: none !important;
+    transform: none !important;
+    cursor: pointer;
+}
+
+.mobui-drawer .menu .menu__item.hidden { display: none !important; }
+
+/* Текущий раздел — белая плашка, тёмный текст и иконка */
+.mobui-drawer .menu__item.mobui-active {
+    background: #fff !important;
+    color: #292929 !important;
+}
+
+.mobui-drawer .menu__item.mobui-active .menu__text,
+.mobui-drawer .menu__item.mobui-active .menu__ico { color: #292929 !important; }
+.mobui-drawer .menu__item.mobui-active .menu__ico svg:not([viewBox="0 0 24 24"]) { color: #292929; }
+
+/* Lampa красит иконку в чёрный у пункта в фокусе — у нас цвет иконки = цвет текста */
+.mobui-drawer .menu__item .menu__ico [stroke] { stroke: currentColor !important; }
+
+/* Нажатие — стеклянная плашка из макета: белый 8% и тонкая обводка
+   (Overlay 24% на тёмном фоне меню даёт около 6% белого) */
+.mobui-drawer .menu__item:not(.mobui-active):active,
+.mobui-drawer .menu__item.mobui-pressed:not(.mobui-active) {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+.mobui-drawer .menu__ico {
+    flex-shrink: 0;
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mobui-drawer .menu__ico svg,
+.mobui-drawer .menu__ico img { width: 24px !important; height: 24px !important; }
+
+.mobui-drawer .menu__ico svg:not([viewBox="0 0 24 24"]) { width: 22px !important; height: 22px !important; color: #fff; fill: currentColor; }
+
+.mobui-drawer .menu__text {
+    font: 500 16px/20px var(--mu-sans) !important;
+    color: #fff !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+}
+
+/* --- Режим редактирования --- */
+
+.mobui-edit { display: none; }
+
+.mobui-drawer.editing .mobui-drawer__body { display: none; }
+.mobui-drawer.editing .mobui-edit { display: flex; }
+
+/* Перетаскиваемый пункт шире списка на 4px с каждой стороны (как в макете) —
+   расширяем область прокрутки, чтобы его не обрезало */
+.mobui-edit {
+    margin: 0 -4px;
+    padding: 0 4px;
+}
+
+
+.mobui-edit__head {
+    padding: 11px 16px;
+    font: 500 20px/24px var(--mu-sans);
+    color: #fff;
+}
+
+.mobui-edit__list { position: relative; }
+
+.mobui-edit-item {
+    position: relative;
+    height: 48px;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: pointer;
+    background: transparent;
+}
+
+.mobui-edit-item__content { display: flex; align-items: center; gap: 16px; min-width: 0; }
+
+.mobui-edit-item__check { width: 16px; height: 16px; flex-shrink: 0; }
+.mobui-edit-item__check svg { width: 17.5px; height: 17.5px; margin: -0.75px; }
+.mobui-edit-item__check svg + svg { display: none; }
+.mobui-edit-item:not(.checked) .mobui-edit-item__check svg { display: none; }
+.mobui-edit-item:not(.checked) .mobui-edit-item__check svg + svg { display: block; }
+
+.mobui-edit-item__main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mobui-edit-item:not(.checked) .mobui-edit-item__main { opacity: 0.5; }
+
+.mobui-edit-item__icon { width: 24px; height: 24px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.mobui-edit-item__icon svg { width: 24px; height: 24px; }
+.mobui-edit-item__icon svg:not([viewBox="0 0 24 24"]) { width: 22px; height: 22px; color: #fff; fill: currentColor; }
+
+.mobui-edit-item__name {
+    font: 500 16px/20px var(--mu-sans);
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mobui-edit-item__handle {
+    width: 40px;
+    height: 48px;
+    margin: -12px -16px -12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    touch-action: none;
+    cursor: grab;
+}
+
+.mobui-edit-item__handle svg { width: 16px; height: 16px; }
+
+.mobui-edit-item.dragging {
+    z-index: 5;
+    margin: 0 -4px;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.32);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)) drop-shadow(0 12px 14px rgba(0, 0, 0, 0.45));
+    transition: none;
+}
+
+.mobui-edit-item.dragging .mobui-edit-item__handle { cursor: grabbing; }
+
+/* Кнопки сразу под списком, через 24px (как в макете) */
+.mobui-edit__buttons {
+    display: flex;
+    flex-shrink: 0;
+    margin-top: 12px;
+    padding: 0 16px 24px;
+    gap: 16px;
+    align-items: center;
+}
+
+.mobui-edit__done { width: 132px; box-sizing: border-box; }
+
+/* ---------- Настройки (правая панель) ---------- */
+
+body.mobui .settings__layer { background: rgba(0, 0, 0, 0.64) !important; }
+
+body.mobui .settings__content {
+    top: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    right: 0 !important;
+    width: 296px !important;
+    max-width: 86vw;
+    height: 100% !important;
+    max-height: none !important;
+    box-sizing: border-box;
+    padding: calc(var(--mu-safe-top) + 12px) 8px var(--mu-safe-bottom) !important;
+    border-radius: 0 !important;
+    border-left: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass) !important;
+    -webkit-backdrop-filter: blur(32px);
+    backdrop-filter: blur(32px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+    transform: translate3d(100%, 0, 0) !important;
+    transition: transform 0.25s ease !important;
+    -webkit-animation: none !important;
+    animation: none !important;
+    display: flex !important;
+    flex-direction: column;
+    overflow: hidden !important;
+}
+
+body.mobui.settings--open .settings__content { transform: translate3d(0, 0, 0) !important; }
+
+body.mobui .settings__head { flex-shrink: 0; }
+
+body.mobui .settings__body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Список настроек прокручивается сам, панель не двигается */
+body.mobui .settings__body > .scroll {
+    height: 100% !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+body.mobui .settings__head {
+    padding: 11px 16px !important;
+    margin-bottom: 12px;
+    background: transparent !important;
+}
+
+body.mobui .settings__title {
+    font: 500 20px/24px var(--mu-sans) !important;
+    color: #fff;
+}
+
+body.mobui .settings__body .scroll { max-height: none !important; }
+body.mobui .settings__body .scroll__content { padding: 0 0 24px !important; }
+
+body.mobui .settings-folder {
+    display: flex !important;
+    align-items: center;
+    gap: 16px;
+    height: 48px;
+    box-sizing: border-box;
+    padding: 12px 16px !important;
+    margin: 0 !important;
+    border-radius: 16px !important;
+    background: transparent !important;
+    border: 1px solid transparent;
+}
+
+body.mobui .settings-folder.focus,
+body.mobui .settings-folder.hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+body.mobui .settings-folder__icon {
+    flex-shrink: 0;
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.mobui .settings-folder__icon > svg,
+body.mobui .settings-folder__icon > img { width: 22px !important; height: 22px !important; }
+body.mobui .settings-folder__icon > svg[width="24"] { width: 24px !important; height: 24px !important; }
+
+body.mobui .settings-folder__name {
+    flex: 1;
+    min-width: 0;
+    font: 500 16px/20px var(--mu-sans) !important;
+    color: #fff !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.mobui .settings-folder .mobui-chevron { flex-shrink: 0; }
+
+.mobui-settings-divider { margin: 12px 8px; }
+
+body.mobui .settings-param,
+body.mobui .settings-param-title {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    border-radius: 16px !important;
+}
+
+body.mobui .settings-param__name { font: 500 16px/20px var(--mu-sans) !important; }
+body.mobui .settings-param__value { font: 500 12px/16px var(--mu-mono) !important; color: var(--mu-text-2) !important; }
+body.mobui .settings-param__descr { font: 400 12px/18px var(--mu-sans) !important; color: var(--mu-text-2) !important; }
+body.mobui .settings-param-title > span { font: 500 12px/16px var(--mu-mono) !important; text-transform: uppercase; color: var(--mu-text-3) !important; }
+body.mobui .settings-param.focus,
+body.mobui .settings-param.hover { background: rgba(255, 255, 255, 0.08) !important; }
+
+/* ---------- Поиск ---------- */
+
+body.mobui .main-search {
+    background: transparent !important;
+    z-index: 30;
+}
+
+body.mobui.search--open .wrap,
+body.mobui.search--open .head { display: none !important; }
+
+body.mobui .main-search > .scroll > .scroll__content { padding: calc(var(--mu-safe-top) + 8px) 0 0 !important; }
+
+/* Безопасная зона под табами: у поиска высота контейнера фиксированная, и отступ
+   у него снизу не прокручивался — последний ряд оставался под табами */
+body.mobui .main-search > .scroll > .scroll__content > .scroll__body { padding-bottom: calc(112px + var(--mu-safe-bottom)) !important; }
+
+body.mobui .main-search .head-backward {
+    padding: 16px 24px 16px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    height: auto;
+    display: block !important;
+}
+
+body.mobui .main-search .head-backward__button { display: none !important; }
+
+body.mobui .main-search .head-backward__title {
+    font: 400 24px/32px var(--mu-sans) !important;
+    color: #fff;
+    text-align: left !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.mobui .search__body { padding: 0 !important; display: flex; flex-direction: column; gap: 24px; margin-top: 16px; }
+body.mobui .search__body > div:empty { display: none; }
+
+body.mobui .search__input { display: none !important; }
+
+body.mobui .search__keypad { padding: 0 24px !important; margin: 0 !important; }
+body.mobui .search__keypad .simple-keyboard { padding: 0 !important; background: none !important; }
+body.mobui .main-search .simple-keyboard-buttons { display: none !important; }
+
+.mobui-search-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+.mobui-search-field__icon,
+.mobui-search-field__icon svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+body.mobui .mobui-search-field .simple-keyboard-input {
+    flex: 1;
+    min-width: 0;
+    height: 24px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none;
+    font: 400 16px/24px var(--mu-sans) !important;
+    color: #fff !important;
+}
+
+body.mobui .mobui-search-field .simple-keyboard-input::placeholder { color: var(--mu-text-3); opacity: 1; }
+
+.mobui-search-field__clear {
+    display: none;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.mobui-search-field__clear svg { width: 16px; height: 16px; }
+.mobui-search-field.filled .mobui-search-field__clear { display: flex; }
+
+body.mobui .search__history,
+body.mobui .search__sources { padding: 0 !important; margin: 0 !important; }
+
+body.mobui .search__history .scroll__body,
+body.mobui .search__sources .scroll__body {
+    display: flex;
+    gap: 8px;
+    padding: 0 24px !important;
+    width: max-content;
+}
+
+body.mobui .search__history .scroll,
+body.mobui .search__sources .scroll,
+body.mobui .search__history .scroll__content,
+body.mobui .search__sources .scroll__content { padding: 0 !important; }
+
+body.mobui .search-history-empty { display: none !important; }
+
+body.mobui .search-history-key {
+    margin: 0 !important;
+    padding: 8px 14px 8px 12px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08) !important;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: #fff !important;
+}
+
+body.mobui .search-history-key > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 400 14px/20px var(--mu-sans) !important;
+    padding: 0 !important;
+}
+
+body.mobui .search-history-key::before,
+body.mobui .search-history-key > div::before { display: none !important; }
+
+.mobui-clock svg { width: 16px; height: 16px; }
+
+body.mobui .search-history-key.focus,
+body.mobui .search-history-key.hover { background: rgba(255, 255, 255, 0.16) !important; }
+
+body.mobui .search-source {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+    padding: 7px 16px !important;
+    height: 34px !important;
+    min-height: 0 !important;
+    box-sizing: border-box;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08) !important;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: var(--mu-text-2) !important;
+}
+
+body.mobui .search-source__tab {
+    font: 500 12px/16px var(--mu-mono) !important;
+    text-transform: uppercase;
+    color: inherit !important;
+    white-space: nowrap;
+}
+
+body.mobui .search-source__count {
+    margin: 0 -10px 0 0 !important;
+    line-height: 16px !important;
+    padding: 2px 8px !important;
+    min-width: 0;
+    height: auto;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    font: 500 12px/16px var(--mu-mono) !important;
+    color: #fff !important;
+}
+
+body.mobui .search-source__count.mobui-empty { display: none !important; }
+
+body.mobui .search-source.active {
+    background: #fff !important;
+    border-color: #fff;
+    color: var(--mu-dark) !important;
+}
+
+body.mobui .search-source.active .search-source__count { background: var(--mu-dark) !important; color: #fff !important; }
+
+body.mobui .search__results { padding: 0 !important; margin: 0 !important; }
+body.mobui .search__results .items-line { padding-bottom: 40px; }
+
+body.mobui .search-looking,
+body.mobui .search__results .broadcast__text {
+    padding: 0 24px !important;
+    font: 400 14px/20px var(--mu-sans) !important;
+    color: var(--mu-text-2) !important;
+}
+
+/* ---------- Уведомления (нижний лист) ---------- */
+
+.mobui-sheet__surface {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(100% - 328px);
+    min-height: 60%;
+    max-height: 100%;
+    box-sizing: border-box;
+    border-radius: 32px 32px 0 0;
+    border: 1px solid var(--mu-glass-border);
+    border-bottom: 0;
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(32px);
+    backdrop-filter: blur(32px);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.32);
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.mobui-sheet.open .mobui-sheet__surface { transform: none; }
+
+.mobui-sheet__head {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px 18px 24px;
+}
+
+.mobui-sheet__title { font: 400 24px/32px var(--mu-sans); color: #fff; }
+
+.mobui-sheet__close {
+    width: 44px;
+    height: 44px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.mobui-sheet__close svg { width: 24px; height: 24px; }
+
+.mobui-sheet__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 24px calc(24px + var(--mu-safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.mobui-sheet__empty { padding: 24px 0; font: 400 14px/20px var(--mu-sans); color: var(--mu-text-2); }
+
+.mobui-notice {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+    cursor: pointer;
+}
+
+.mobui-notice__poster {
+    position: relative;
+    flex-shrink: 0;
+    width: 96px;
+    height: 144px;
+    box-sizing: border-box;
+    padding: 4px;
+    border-radius: 8px;
+    border: 0;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.24);
+    background: rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.mobui-notice__poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* iOS не обрезает картинку по скруглению родителя, если внутри есть размытие (рейтинг) */
+    border-radius: 8px;
+}
+
+.mobui-notice__poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    /* Обводка из макета: 1px белый 16% в режиме наложения Overlay */
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    mix-blend-mode: overlay;
+}
+
+/* Внутренние тени из макета (обычное наложение) */
+.mobui-notice__poster::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.16), inset 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.mobui-notice__poster img { z-index: 0; }
+.mobui-notice__poster::after { z-index: 2; }
+
+.mobui-notice__poster .mobui-rating { position: relative; z-index: 3; }
+
+.mobui-notice__info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mobui-notice__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mobui-notice__badges { display: flex; gap: 4px; }
+
+.mobui-notice__date {
+    font: 500 12px/14px var(--mu-mono);
+    color: var(--mu-text-3);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.mobui-notice__content { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.mobui-notice__title { font: 400 20px/24px var(--mu-sans); color: #fff; }
+
+.mobui-notice__descr {
+    font: 400 12px/18px var(--mu-sans);
+    color: var(--mu-text-2);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.mobui-notice__descr .notice__footer { display: none; }
+
+/* ---------- Безопасные зоны iOS (страница под статус-баром) ---------- */
+
+/* Плеер Lampa: верхняя строка и панель управления не уходят под статус-бар и полоску «Домой» */
+body.mobui .player-info { padding-top: var(--mu-safe-top) !important; }
+body.mobui .player-panel { padding-bottom: var(--mu-safe-bottom) !important; }
+
+/* Окна Lampa снизу (выбор, модальные) — над полоской «Домой» */
+body.mobui .selectbox__content,
+body.mobui .modal__content { padding-bottom: var(--mu-safe-bottom); }
+
+/* Плашка о новых уведомлениях — над табами, в стиле таббара */
+.mobui-toast {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 96px;
+    z-index: 61;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 6px 8px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.28));
+    color: #fff;
+    font-size: 15px;
+    line-height: 20px;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.mobui-toast.show {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.mobui-toast__icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; }
+.mobui-toast svg { width: 40px; height: 40px; flex-shrink: 0; }
+.mobui-toast__icon--sm { border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
+.mobui-toast__icon--sm svg { width: 16px; height: 16px; }
+.mobui-toast__icon--sm path { fill: #fff; }
+
+.mobui-toast__text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+body.mobui-sheet-open .mobui-toast,
+body.player--viewing .mobui-toast,
+body.mobui-player-open .mobui-toast { display: none; }
+
+/* ---------- Окно выбора Lampa (долгий тап по карточке и т. п.) — как шторка уведомлений ---------- */
+
+body.mobui .selectbox__layer {
+    background: rgba(0, 0, 0, 0.64);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+body.mobui .selectbox__content {
+    box-sizing: border-box;
+    border: 0 !important;
+    background: var(--mu-glass) !important;
+    -webkit-backdrop-filter: blur(32px);
+    backdrop-filter: blur(32px);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.32);
+    padding-bottom: calc(16px + var(--mu-safe-bottom));
+    font-size: 16px;
+}
+
+/* Портрет (до 480px, как в Lampa): шторка снизу на всю ширину */
+@media screen and (max-width: 480px) {
+    body.mobui .selectbox__content {
+        /* iOS считает 100% шире окна, и правая обводка уезжала за край */
+        left: 0 !important;
+        right: 0 !important;
+        width: auto !important;
+        max-height: calc(100% - var(--mu-safe-top) - 64px);
+        border-radius: 32px 32px 0 0 !important;
+    }
+}
+
+/* Повёрнутый экран (шире 480px): панель справа, как у Lampa. Закрытая стоит за правым краем
+   (left: 100% из Lampa), поэтому left/right здесь не трогаем — иначе она висит поверх видео */
+@media screen and (min-width: 481px) {
+    body.mobui .selectbox__content {
+        /* точь-в-точь как панель настроек и меню: без скругления, ширина 296, обводка слева */
+        top: 0 !important;
+        bottom: auto !important;
+        height: 100% !important;
+        max-height: none;
+        width: 296px !important;
+        max-width: 86vw;
+        border-radius: 0 !important;
+        padding-top: calc(var(--mu-safe-top) + 12px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: var(--mu-safe-bottom);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+    }
+    body.mobui .selectbox__content .mobui-sheet__border { border: 0; border-left: 1px solid var(--mu-glass-border); border-radius: 0; }
+    /* Lampa задаёт телу списка высоту «экран минус шапка» и не знает про наши отступы —
+       низ списка уходил за край, последний пункт не выбрать. Высоту даёт колонка, список скроллится внутри */
+    body.mobui .selectbox__content { display: flex !important; flex-direction: column; overflow: hidden; }
+    body.mobui .selectbox__head { flex-shrink: 0; }
+    body.mobui .selectbox__body { flex: 1 1 auto; height: auto !important; min-height: 0; }
+    body.mobui .selectbox__body > * { min-height: 0; }
+}
+
+/* Обводка поверх содержимого: на iOS правую сторону рамки перекрывали дочерние слои */
+body.mobui .selectbox__content::after { display: none !important; }
+
+body.mobui .mobui-sheet__border {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    border: 1px solid var(--mu-glass-border);
+    border-bottom: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+
+body.mobui .selectbox__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 16px 18px 24px !important;
+}
+
+body.mobui .selectbox__title {
+    font: 400 24px/32px var(--mu-sans) !important;
+    color: #fff;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.mobui .selectbox__head .mobui-sheet__close { flex-shrink: 0; }
+
+/* Пункты */
+body.mobui .selectbox-item {
+    margin: 0 8px;
+    padding: 12px 16px !important;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    background: transparent !important;
+    color: #fff !important;
+    transform: none !important;
+}
+
+body.mobui .selectbox-item.focus,
+body.mobui .selectbox-item:active {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.06);
+    color: #fff !important;
+}
+
+body.mobui .selectbox-item__title {
+    font: 400 16px/20px var(--mu-sans) !important;
+    color: #fff !important;
+}
+
+body.mobui .selectbox-item__subtitle {
+    margin-top: 4px !important;
+    font: 400 12px/18px var(--mu-sans) !important;
+    color: var(--mu-text-2) !important;
+    opacity: 1 !important;
+}
+
+body.mobui .selectbox-item--checkbox { padding-right: 48px !important; }
+
+/* Флажок — те же иконки, что в редакторе меню */
+body.mobui .selectbox-item__checkbox {
+    top: 50% !important;
+    right: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin-top: -8px;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+}
+
+body.mobui .selectbox-item__checkbox::after { display: none !important; }
+body.mobui .selectbox-item__checkbox svg { display: block; width: 17.5px; height: 17.5px; margin: -0.75px; }
+body.mobui .selectbox-item__checkbox svg + svg { display: none; }
+body.mobui .selectbox-item:not(.selectbox-item--checked) .selectbox-item__checkbox svg { display: none; }
+body.mobui .selectbox-item:not(.selectbox-item--checked) .selectbox-item__checkbox svg + svg { display: block; opacity: 0.48; }
+
+body.mobui .selectbox-item__lock {
+    right: 16px !important;
+    margin-top: -10px !important;
+    opacity: 0.48 !important;
+}
+
+body.mobui .selectbox-item__lock > svg { width: 20px !important; height: 20px !important; display: block; }
+
+/* Заголовки групп («Избранное», «Статус») */
+body.mobui .selectbox .settings-param-title {
+    padding: 16px 24px 8px !important;
+    margin: 0 !important;
+}
+
+body.mobui .selectbox .settings-param-title > span {
+    font: 500 12px/14px var(--mu-mono) !important;
+    color: var(--mu-text-3) !important;
+    text-transform: uppercase;
+    letter-spacing: 0;
+}
+
+/* Карточка под пальцем при долгом нажатии — чуть больше и с тенью */
+body.mobui .card .card__view {
+    transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+body.mobui .card.mobui-press .card__view,
+body.mobui .card.mobui-card-el.mobui-press .card__view {
+    transform: scale(1.04) !important;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.48) !important;
+    z-index: 2;
+}
+
+/* Ряд прокручивается сам и обрезает всё, что выходит за его границы, — даём
+   увеличенной карточке и её тени место сверху и снизу, не меняя раскладку */
+body.mobui .items-line .scroll--horizontal {
+    padding-top: 16px !important;
+    padding-bottom: 24px !important;
+    margin-top: -16px !important;
+    margin-bottom: -24px !important;
+}
+
+body.mobui .selectbox .scroll__content { padding: 0 0 8px !important; }
+body.mobui .selectbox .scroll--mask { -webkit-mask-image: none !important; mask-image: none !important; }
+
+/* ---------- Ряд актёра: плашка вместо заголовка ---------- */
+
+body.mobui .items-line__head.mobui-person-head { margin-bottom: 24px; }
+
+.mobui-person {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 16px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    cursor: pointer;
+}
+
+.mobui-person:active { background: rgba(255, 255, 255, 0.08); }
+
+.mobui-person__photo {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    position: relative;
+    margin: -1px 0 -1px -1px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.mobui-person__photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid #fff;
+    mix-blend-mode: overlay;
+}
+
+.mobui-person__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.mobui-person__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+
+.mobui-person__name {
+    font: 500 16px/20px var(--mu-sans);
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mobui-person__roles { overflow: hidden; white-space: nowrap; }
+.mobui-person__roles:empty { display: block; min-height: 14px; }
+.mobui-person--sm .mobui-person__body { justify-content: center; }
+
+.mobui-person__go { width: 24px; height: 24px; flex-shrink: 0; }
+.mobui-person__go svg { width: 24px; height: 24px; }
+
+/* ---------- Онлайн (страница Lampac) ---------- */
+
+/* Родные панели Lampac скрыты: карточка слева и строка фильтров — их заменяет наша шапка */
+body.mobui-onl .explorer__left,
+body.mobui-onl .explorer__files-head,
+body.mobui-onl .online-prestige-watched { display: none !important; }
+
+body.mobui-onl .explorer,
+body.mobui-onl .explorer__files { width: 100% !important; padding: 0 !important; }
+
+body.mobui-onl .explorer__files-body .scroll__body {
+    display: flex !important;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0 16px calc(112px + var(--mu-safe-bottom)) !important;
+}
+
+.mobui-online { order: -100000; display: flex; flex-direction: column; gap: 16px; margin: 0 -8px; padding: 0 8px; }
+
+/* Обложка: кадр + логотип, как в «Продолжить просмотр» */
+.mobui-online__cover { margin: 0 -8px; }
+
+.mobui-online__poster {
+    position: relative;
+    height: 240px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.mobui-online__poster::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    mix-blend-mode: overlay;
+    pointer-events: none;
+}
+
+.mobui-online__poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.48) 100%);
+    pointer-events: none;
+}
+
+.mobui-online__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.mobui-online__img.loaded { opacity: 1; }
+
+.mobui-online__logo {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    max-width: 60%;
+    max-height: 72px;
+    transform: translate(-50%, -50%);
+    object-fit: contain;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.mobui-online__logo.loaded { opacity: 1; }
+
+.mobui-online__badges { position: absolute; left: 16px; top: 16px; right: 16px; z-index: 3; display: flex; gap: 4px; overflow: hidden; }
+
+/* Закладка — справа внизу обложки, в стеклянной «капсуле», как действия в слайдере */
+.mobui-online__favs {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(41, 41, 41, 0.32);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.mobui-online__fav {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobui-online__fav:active { background: rgba(255, 255, 255, 0.08); }
+.mobui-online__fav svg { width: 16px; height: 16px; }
+.mobui-online__fav.on path { fill: #fff; }
+.mobui-online--trailer .mobui-online__fav { display: none; }
+
+.mobui-online__bottom {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.mobui-online__watch { padding: 10px 16px; gap: 8px; }
+.mobui-online__watch svg { width: 10px; height: 16px; }
+
+.mobui-online__bottom .mobui-online__progress { display: none; }
+.mobui-online__progress {
+    min-width: 0;
+    font: 500 12px/14px var(--mu-mono);
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Вариант с трейлером: видео во всю ширину, под ним «Смотреть» и закладка */
+.mobui-online--trailer .mobui-online__poster { display: none; }
+.mobui-online--trailer .mobui-online__cover { margin: 0 -16px; }
+
+.mobui-online__trailer {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Плеер выше блока: видео 16:9 заполняет ширину, а верх и низ плеера
+   с названием, логотипом и подсказками YouTube уходят за край */
+/* Плеер в 2,2 раза выше блока и ровно по центру — так видео 16:9 занимает блок целиком
+   без полос, а верх и низ плеера (название, логотип YouTube) уходят за край поровну */
+.mobui-online__yt { position: absolute; left: 0; width: 100%; height: 220%; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); pointer-events: none; }
+.mobui-online__yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
+
+.mobui-online__poster-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.5s ease;
+}
+
+.mobui-online__trailer.playing .mobui-online__poster-img { opacity: 0; }
+
+/* Звук: по тапу на трейлер; значок в углу */
+.mobui-online__sound {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(41, 41, 41, 0.32);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.mobui-online__sound svg { width: 16px; height: 16px; }
+.mobui-online__sound svg + svg,
+.mobui-online__trailer.sound .mobui-online__sound svg:first-child { display: none; }
+.mobui-online__trailer.sound .mobui-online__sound svg + svg { display: block; }
+
+.mobui-online__actions { display: flex; gap: 12px; padding: 16px 16px 0; }
+.mobui-online__actions .mobui-online__watch { flex: 1; padding: 14px 24px; }
+
+.mobui-online__book {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.mobui-online__book svg { width: 16px; height: 16px; }
+.mobui-online__book.on path { fill: #fff; }
+
+/* Название, подпись, рейтинги, описание */
+.mobui-online__title { font: 500 32px/40px var(--mu-sans); color: #fff; margin-top: 8px; }
+.mobui-online__meta { margin-top: -8px; }
+
+.mobui-online__rates { display: flex; gap: 8px; }
+
+.mobui-online__rate {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.mobui-online__rate b { font: 500 16px/20px var(--mu-mono); color: #fff; }
+.mobui-online__rate small { font: 500 10px/12px var(--mu-mono); color: var(--mu-text-2); }
+
+.mobui-online__descr {
+    font: 400 16px/24px var(--mu-sans);
+    color: #fff;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.mobui-online--open .mobui-online__descr { -webkit-line-clamp: unset; display: block; }
+
+.mobui-online__more {
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 5px 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font: 400 14px/16px var(--mu-mono);
+    color: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobui-online__more:active { background: rgba(255, 255, 255, 0.16); }
+.mobui-online__more .mobui-chevron { display: flex; transform: rotate(90deg); transition: transform 0.2s; }
+.mobui-online--open .mobui-online__more .mobui-chevron { transform: rotate(-90deg); }
+
+/* Режиссёр и актёры — лентой, когда описание раскрыто */
+.mobui-online__people {
+    display: none;
+    gap: 8px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.mobui-online__people::-webkit-scrollbar { display: none; }
+.mobui-online--open .mobui-online__people:not(:empty) { display: flex; }
+.mobui-online__facts, .mobui-online__crew { display: none; }
+.mobui-online--open .mobui-online__facts:not(:empty) { display: flex; gap: 8px; }
+.mobui-online--open .mobui-online__crew:not(:empty) { display: flex; }
+
+.mobui-person--sm { flex: none; gap: 12px; max-width: 240px; }
+.mobui-person--sm .mobui-person__photo { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font: 500 16px/20px var(--mu-sans); color: var(--mu-text-2); }
+.mobui-person--sm .mobui-person__name { font-size: 14px; line-height: 16px; }
+.mobui-person--sm .mobui-person__roles { font: 400 12px/14px var(--mu-mono); color: var(--mu-text-3); text-overflow: ellipsis; }
+
+/* Ряды управления */
+.mobui-online__row { display: flex; gap: 8px; margin-top: 8px; }
+.mobui-online__row--pick { margin-top: 0; }
+
+.mobui-online__ctl,
+.mobui-online__pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: #fff;
+    font: 400 14px/16px var(--mu-mono);
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobui-online__ctl { padding: 9px 12px; }
+.mobui-online__ctl:active,
+.mobui-online__pick:active,
+.mobui-online__ctl.on { background: rgba(255, 255, 255, 0.16); }
+
+.mobui-online__ctl svg { width: 18px; height: 18px; flex-shrink: 0; }
+.mobui-online__ctl i { display: flex; }
+.mobui-online__source { flex: 1; min-width: 0; }
+.mobui-online__source .mobui-online__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobui-online__source svg,
+.mobui-online__pick svg { width: 16px; height: 16px; transform: rotate(90deg); opacity: 0.64; }
+
+.mobui-online__q {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.16);
+    font: 500 12px/14px var(--mu-mono);
+}
+
+.mobui-online__pick { flex: 1; min-width: 0; justify-content: space-between; padding: 8px 16px; }
+.mobui-online__pick > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mobui-online__pick small { font: 400 12px/14px var(--mu-mono); color: var(--mu-text-3); }
+.mobui-online__pick b { font: 500 14px/16px var(--mu-sans); color: #fff; overflow: hidden; text-overflow: ellipsis; }
+
+/* Серии: сетка (крупный кадр) или список */
+body.mobui-onl .online-prestige.mobui-ep {
+    display: flex !important;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    min-height: 0 !important;
+}
+
+body.mobui-onl .mobui-ep > .online-prestige__body { display: none !important; }
+
+body.mobui-onl .mobui-ep .online-prestige__img {
+    position: relative;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    margin: 0 !important;
+    border-radius: 16px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+body.mobui-onl .mobui-ep .online-prestige__img > img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
+body.mobui-onl .mobui-ep .online-prestige__episode-number,
+body.mobui-onl .mobui-ep .online-prestige__loader { display: none !important; }
+
+.mobui-ep__tags {
+    position: absolute;
+    inset: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+}
+
+.mobui-ep__tags .mobui-badge { text-transform: none; }
+
+.mobui-ep__tags .mobui-ep__time:empty,
+.mobui-ep__tags .mobui-ep__se:empty { visibility: hidden; }
+
+body.mobui-onl .mobui-ep .online-prestige__timeline {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 8px;
+    margin: 0;
+}
+
+body.mobui-onl .mobui-ep .online-prestige__viewed { top: 12px !important; right: 12px !important; left: auto !important; }
+
+.mobui-ep__info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mobui-ep__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.mobui-ep__badges { display: flex; gap: 8px; }
+.mobui-ep__badges:empty { display: none; }
+.mobui-ep__date { font: 500 12px/16px var(--mu-sans); color: var(--mu-text-3); white-space: nowrap; display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+.mobui-ep__badges { flex-shrink: 0; align-items: center; }
+.mobui-ep__title { font: 500 16px/20px var(--mu-sans); color: #fff; }
+.mobui-ep__descr { font: 400 12px/16px var(--mu-sans); color: var(--mu-text-2); }
+
+/* Список: кадр слева, всё остальное справа */
+.mobui-ep--list .online-prestige.mobui-ep {
+    flex-direction: row !important;
+    align-items: flex-start;
+    gap: 16px;
+    margin: -8px !important;
+    padding: 8px !important;
+    border-radius: 16px !important;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s;
+}
+
+/* Тап — как у пунктов меню */
+.mobui-ep--list .online-prestige.mobui-ep:active { background: rgba(255, 255, 255, 0.08) !important; }
+
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img { width: 96px !important; height: 96px !important; aspect-ratio: 1 / 1; border-radius: 12px; }
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 12px; }
+.mobui-ep--list .mobui-ep__tags { inset: 6px; }
+.mobui-ep--list .mobui-ep__tags .mobui-badge { padding: 2px 4px; border-radius: 6px; font-size: 9px; line-height: 11px; }
+.mobui-ep--list .mobui-ep__top { margin-bottom: 0; }
+.mobui-ep--list .mobui-ep__info { gap: 4px; padding-top: 2px; }
+.mobui-ep--list .mobui-ep__descr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__timeline { left: 6px; right: 6px; bottom: 4px; }
+
+/* Шторки онлайна (источник, сезон, озвучка): выбранный пункт — белая плашка с тёмным текстом
+   и галочкой, как активный пункт меню; у источника бейдж качества и точка «работает» */
+body.mobui .mobui-select--pick .selectbox-item { position: relative; padding-right: 48px !important; }
+body.mobui .mobui-select--pick .selectbox-item.selected::after,
+body.mobui .mobui-select--pick .selectbox-item.picked::after { display: none !important; }
+
+body.mobui .mobui-select--pick .selectbox-item__title { display: flex !important; align-items: center; gap: 8px; }
+.mobui-select__q { flex-shrink: 0; }
+
+.mobui-select__check {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    display: none;
+    color: var(--mu-dark);
+}
+
+.mobui-select__check svg { width: 20px; height: 20px; display: block; }
+
+body.mobui .mobui-select--pick .selectbox-item.selected {
+    background: #fff !important;
+    border-color: #fff;
+}
+
+body.mobui .mobui-select--pick .selectbox-item.selected .selectbox-item__title { color: var(--mu-dark) !important; }
+body.mobui .mobui-select--pick .selectbox-item.selected .selectbox-item__subtitle { color: rgba(41, 41, 41, 0.64) !important; }
+body.mobui .mobui-select--pick .selectbox-item.selected .mobui-select__q { color: var(--mu-dark); border-color: rgba(41, 41, 41, 0.16); background: rgba(41, 41, 41, 0.08); }
+body.mobui .mobui-select--pick .selectbox-item.selected .mobui-select__check { display: block; }
+body.mobui .mobui-select--pick .selectbox-item.selected .mobui-dot { display: none; }
+
+.mobui-select--pick .mobui-dot { right: 23px; }
+
+.mobui-dot {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 50%;
+    background: #5ee07f;
+}
+
+.mobui-off .mobui-dot { background: rgba(255, 255, 255, 0.24); }
+.mobui-off .selectbox-item__title { color: var(--mu-text-2) !important; }
+
+/* Прогресс серии — не на кадре, а в описании: шкала и «осталось», у досмотренных — метка */
+body.mobui-onl .mobui-ep .online-prestige__timeline,
+body.mobui-onl .mobui-ep .online-prestige__viewed { display: none !important; }
+
+.mobui-ep__state { display: flex; align-items: center; gap: 12px; }
+.mobui-ep__state:empty { display: none; }
+
+.mobui-ep__bar {
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.24);
+    overflow: hidden;
+}
+
+.mobui-ep__bar > div { height: 100%; background: #fff; border-radius: 4px; }
+.mobui-ep__left { flex-shrink: 0; font: 500 12px/16px var(--mu-sans); color: var(--mu-text-3); }
+
+.mobui-ep__seen {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 12px/16px var(--mu-sans);
+    color: var(--mu-text-2);
+}
+
+.mobui-ep__seen svg { width: 14px; height: 14px; }
+.mobui-ep--seen .online-prestige__img > img { opacity: 0.56; }
+
+/* Прогресс серии — только если её начинали смотреть */
+body.mobui-onl .mobui-ep .online-prestige__timeline:not(.mobui-started) { display: none; }
+
+
+
+/* ---------- Серии: компактная карточка (макет «Online - Cover») ---------- */
+/* Лейблы мельче, чем на главной: вся информация серии помещается в высоту кадра */
+.mobui-ep .mobui-badge,
+.mobui-ep .mobui-rating {
+    padding: 3px 4px;
+    gap: 2px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(41, 41, 41, 0.32);
+    font: 500 10px/12px var(--mu-mono);
+    text-transform: uppercase;
+}
+
+.mobui-ep .mobui-rating svg { width: 10px; height: 10px; }
+.mobui-ep__tags .mobui-badge { font-weight: 700; }
+.mobui-ep__badges { gap: 4px; }
+.mobui-ep__date { font: 500 12px/14px var(--mu-sans); color: rgba(255, 255, 255, 0.48); }
+.mobui-ep__top { margin-bottom: 0; }
+
+.mobui-ep__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.mobui-ep__title { font: 500 14px/16px var(--mu-sans); color: #fff; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mobui-ep__descr { font: 400 12px/16px var(--mu-sans); color: rgba(255, 255, 255, 0.64); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.mobui-ep__seen { display: none; flex-shrink: 0; align-items: center; gap: 8px; font: 700 10px/12px var(--mu-mono); letter-spacing: 0.5px; text-transform: uppercase; color: #fff; }
+.mobui-ep__seen svg { width: 16px; height: 16px; }
+.mobui-ep--seen .mobui-ep__seen { display: flex; }
+
+.mobui-ep__bar { height: 2px; background: rgba(255, 255, 255, 0.24); }
+
+/* Список: кадр 110×110 слева вплотную, карточка — тёмное стекло */
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep {
+    align-items: center !important;
+    gap: 12px !important;
+    margin: 0 !important;
+    padding: 0 12px 0 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(41, 41, 41, 0.32) !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active { background: rgba(255, 255, 255, 0.08) !important; }
+
+/* Досмотренная — без подложки, кадр приглушён */
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep.mobui-ep--seen { border-color: transparent !important; background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mobui-ep--seen .online-prestige__img > img { opacity: 0.5 !important; }
+
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img { width: 110px !important; height: 110px !important; border-radius: 7px 0 0 7px; }
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 7px 0 0 7px; }
+body.mobui-onl .mobui-ep--list .mobui-ep--seen .online-prestige__img,
+body.mobui-onl .mobui-ep--list .mobui-ep--seen .online-prestige__img > img { border-radius: 8px; }
+
+.mobui-ep--list .mobui-ep__tags { inset: 8px; }
+.mobui-ep--list .mobui-ep__tags .mobui-badge { padding: 3px 4px; border-radius: 6px; font-size: 10px; line-height: 12px; }
+.mobui-ep--list .mobui-ep__info { gap: 8px; padding: 0; justify-content: center; }
+.mobui-ep--list .mobui-ep__state { margin-top: 0; }
+.mobui-ep--list .mobui-ep__left { display: none; }
+
+/* В списке справа сверху только дата — длительность уже на кадре */
+.mobui-ep--list .mobui-ep__date .mobui-sep,
+.mobui-ep--list .mobui-ep__date .mobui-sep + span { display: none; }
+
+/* Обложка по макету: 220 в высоту, скругление 16, поля как у остального контента */
+.mobui-online__cover { margin: 0; }
+.mobui-online__poster,
+.mobui-online__poster::before,
+.mobui-online__poster::after { border-radius: 16px; }
+.mobui-online__poster { height: 220px; }
+
+/* Кнопки управления — шрифт Inter, как в макете */
+.mobui-online__ctl,
+.mobui-online__pick b { font-family: var(--mu-sans) !important; font-weight: 500; }
+.mobui-online__ctl .mobui-online__q { font-family: var(--mu-mono); }
+
+/* Сезон — узкий (там короткий текст), озвучке — остальное место */
+.mobui-online__row--pick .mobui-online__season { flex: 0 0 140px; }
+.mobui-online__row--pick .mobui-online__voice { flex: 1 1 auto; }
+
+/* Серии без подложки ни в каком состоянии: отклик — на кадре, как у карточек на главной */
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep,
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active,
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep.mobui-press {
+    border-color: transparent !important;
+    background: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img,
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 8px; }
+
+/* Долгое нажатие: кадр чуть больше и с тенью — сейчас откроется меню действий */
+body.mobui-onl .mobui-ep .online-prestige__img {
+    overflow: visible !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.mobui-onl .mobui-ep .online-prestige__img > img { position: relative; z-index: 0; }
+body.mobui-onl .mobui-ep.mobui-press .online-prestige__img {
+    transform: scale(1.04);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.48);
+    z-index: 2;
+}
+
+body.mobui-onl .online-prestige.mobui-ep { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* ---------- Сетка (макет «Online - Cover (Grid)») ---------- */
+.mobui-ep__tbot { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; align-self: stretch; }
+.mobui-ep__ibar { display: none; }
+
+.mobui-ep--grid .mobui-ep__tags { inset: 16px 16px 16px; }
+.mobui-ep--grid .mobui-ep--started .mobui-ep__tags { bottom: 8px; }
+
+.mobui-ep--grid .mobui-ep__ibar {
+    align-self: stretch;
+    height: 6px;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.24);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+}
+
+.mobui-ep--grid .mobui-ep__ibar > div { height: 100%; margin: -1px 0 0 -1px; background: #fff; border-radius: 4px; }
+.mobui-ep--grid .mobui-ep__state { display: none; }
+
+body.mobui-onl .mobui-ep--grid .online-prestige.mobui-ep { gap: 16px !important; }
+body.mobui-onl .mobui-ep--grid .mobui-ep .online-prestige__img { height: 208px !important; aspect-ratio: auto; border-radius: 16px; }
+body.mobui-onl .mobui-ep--grid .mobui-ep .online-prestige__img > img { border-radius: 16px; }
+.mobui-ep--grid .mobui-ep--seen .online-prestige__img { opacity: 0.5; }
+.mobui-ep--grid .mobui-ep--seen .online-prestige__img > img { opacity: 1 !important; }
+
+/* Лейблы в сетке крупнее, чем в списке */
+.mobui-ep--grid .mobui-ep .mobui-badge,
+.mobui-ep--grid .mobui-ep .mobui-rating {
+    padding: 4px 6px;
+    gap: 4px;
+    border-radius: 8px;
+    font: 500 12px/14px var(--mu-mono);
+}
+
+.mobui-ep--grid .mobui-ep .mobui-rating svg { width: 12px; height: 12px; }
+.mobui-ep--grid .mobui-ep__tags .mobui-badge { font-weight: 500; }
+.mobui-ep--grid .mobui-ep__badges { gap: 8px; }
+.mobui-ep--grid .mobui-ep__info { gap: 16px; }
+.mobui-ep--grid .mobui-ep__date { font: 500 12px/16px var(--mu-sans); }
+.mobui-ep--grid .mobui-ep__date .mobui-sep,
+.mobui-ep--grid .mobui-ep__date .mobui-sep + span { display: none; }
+.mobui-ep--grid .mobui-ep__head + .mobui-ep__descr { margin-top: -8px; }
+.mobui-ep--grid .mobui-ep__title { font: 500 16px/20px var(--mu-sans); }
+.mobui-ep--grid .mobui-ep__head { align-items: center; }
+.mobui-ep--grid .mobui-ep__descr { font: 400 14px/20px var(--mu-sans); -webkit-line-clamp: 3; }
+
+/* Тень при удержании серии — мягче, чем у карточек на главной */
+body.mobui-onl .mobui-ep.mobui-press .online-prestige__img { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
+
+/* Шкала на кадре только у начатой серии — время над ней поднимается лишь тогда */
+.mobui-ep--grid .mobui-ep__ibar { position: relative; overflow: visible; }
+.mobui-ep--grid .mobui-ep__ibar > div { position: absolute; left: -1px; top: -1px; height: 6px; margin: 0; }
+
+/* Выбранный источник — тоже с точкой статуса, левее галочки */
+body.mobui .mobui-select--pick .selectbox-item.selected .mobui-dot { display: block; right: 48px; }
+
+/* ---------- Скелетон страницы онлайна ---------- */
+body.mobui-onl .scroll__body.mobui-onl-wait > * { visibility: hidden !important; }
+body.mobui-onl .scroll__body.mobui-onl-in > * { animation: mobui-onl-in 0.3s ease both; }
+
+@keyframes mobui-onl-in { from { opacity: 0; } to { opacity: 1; } }
+
+body.mobui-onl .explorer__files-body { position: relative; }
+.mobui-skel { position: absolute; top: 0; left: 16px; right: 16px; z-index: 3; display: flex; flex-direction: column; gap: 16px; pointer-events: none; }
+.mobui-skel__row { display: flex; gap: 8px; }
+
+.mobui-skel__b {
+    height: 16px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.24) 50%, rgba(255, 255, 255, 0.08) 75%);
+    background-size: 200% 100%;
+    animation: mobui-skel 1.2s linear infinite;
+}
+
+@keyframes mobui-skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.mobui-skel__cover { height: 220px; border-radius: 16px; }
+.mobui-skel__title { height: 32px; width: 60%; margin-top: 8px; }
+.mobui-skel__sm { height: 14px; margin-top: -4px; }
+.mobui-skel__rate { flex: 1; height: 56px; border-radius: 12px; }
+.mobui-skel__ctl { height: 40px; width: 96px; border-radius: 12px; }
+.mobui-skel__pick { height: 50px; border-radius: 12px; }
+.mobui-skel__season { flex: 0 0 140px; }
+.mobui-skel__grow { flex: 1; width: auto; }
+.mobui-skel__w40 { width: 40%; }
+.mobui-skel__w60 { width: 60%; }
+.mobui-skel__w70 { width: 70%; }
+.mobui-skel__w90 { width: 90%; }
+
+.mobui-skel__ep { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.mobui-skel__frame { height: 208px; border-radius: 16px; }
+.mobui-skel__ep--list { flex-direction: row; gap: 12px; align-items: center; }
+.mobui-skel__thumb { width: 110px; height: 110px; flex-shrink: 0; border-radius: 8px; }
+.mobui-skel__col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.mobui-skel__col .mobui-skel__b { height: 12px; }
+
+/* Трейлер: «play» только если автозапуск не случился; звук — когда видео идёт */
+.mobui-online__trailer .mobui-online__play { display: none; z-index: 2; }
+.mobui-online__trailer.idle .mobui-online__play { display: flex; }
+.mobui-online__trailer .mobui-online__sound { display: none; z-index: 2; }
+.mobui-online__trailer.playing .mobui-online__sound { display: flex; }
+.mobui-online__trailer.playing .mobui-online__play { display: none; }
+
+/* Пауза / продолжить: на паузе — «play» по центру, при продолжении «pause» мелькает и гаснет */
+.mobui-online__trailer .mobui-online__play i { display: none; }
+.mobui-online__trailer.idle .mobui-online__ico-play,
+.mobui-online__trailer.paused .mobui-online__ico-play,
+.mobui-online__trailer.flash .mobui-online__ico-pause { display: flex; }
+.mobui-online__trailer.paused .mobui-online__play,
+.mobui-online__trailer.flash .mobui-online__play { display: flex; }
+.mobui-online__trailer.flash .mobui-online__play { animation: mobui-flash 0.7s ease forwards; }
+.mobui-online__play i svg { width: 16px; height: 16px; }
+.mobui-online__ico-play svg { width: 12px; height: 18px; margin-left: 3px; }
+.mobui-online__play path { fill: #fff; }
+
+@keyframes mobui-flash { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
+
+/* iOS не обрезает iframe по overflow: hidden у родителя — режем ещё и маской/clip-path,
+   иначе вытянутый плеер вылезал под шапку */
+.mobui-online__trailer {
+    isolation: isolate;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    -webkit-clip-path: inset(0);
+    clip-path: inset(0);
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+/* Пауза: кадр приглушён, по центру крупная кнопка — сразу видно, что видео стоит */
+.mobui-online__trailer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.48);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+}
+
+.mobui-online__trailer.paused::after { opacity: 1; }
+.mobui-online__trailer .mobui-online__play { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.mobui-online__trailer .mobui-online__ico-pause svg { width: 20px; height: 20px; }
+.mobui-online__trailer .mobui-online__ico-play svg { width: 14px; height: 20px; margin-left: 4px; }
+
+/* Список: шкала на кадре — только в сетке; в списке она пустая и подпирала время вверх */
+.mobui-ep--list .mobui-ep__ibar { display: none !important; }
+.mobui-ep--list .mobui-ep__tbot { gap: 0; }
+.mobui-ep--list .mobui-ep__badges { gap: 8px; }
+
+/* ---------- Трейлер: плеер ровно 16:9, управление отдельным слоем ---------- */
+/* Как в плеере Lampa: плеер YouTube вдвое больше и уменьшен, на 300px выше и ниже блока.
+   Видео — ровно в блоке, а надписи YouTube у краёв плеера — далеко за краями блока */
+.mobui-online__yt { top: -300px !important; height: calc(100% + 600px) !important; -webkit-transform: none !important; transform: none !important; }
+.mobui-online__yt iframe { inset: auto; left: 0; top: 0; width: 200%; height: 200%; -webkit-transform: scale(0.5); transform: scale(0.5); -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+
+.mobui-tr__ui {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+.mobui-online__trailer.ui .mobui-tr__ui { opacity: 1; pointer-events: auto; }
+
+.mobui-tr__btn {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(41, 41, 41, 0.48);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobui-tr__btn:active { background: rgba(255, 255, 255, 0.16); }
+.mobui-tr__toggle { left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.mobui-tr__sound { right: 12px; bottom: 12px; width: 36px; height: 36px; }
+.mobui-tr__btn svg { width: 16px; height: 16px; }
+.mobui-tr__btn path { fill: #fff; }
+.mobui-tr__sound path { fill: none; }
+
+.mobui-tr__toggle i { display: none; }
+.mobui-online__trailer.paused .mobui-tr__i-play,
+.mobui-online__trailer:not(.paused) .mobui-tr__i-pause { display: flex; }
+.mobui-tr__i-play svg { width: 14px; height: 20px; margin-left: 4px; }
+.mobui-tr__i-pause svg { width: 20px; height: 20px; }
+
+.mobui-tr__sound svg + svg,
+.mobui-online__trailer.sound .mobui-tr__sound svg:first-child { display: none; }
+.mobui-online__trailer.sound .mobui-tr__sound svg + svg { display: block; }
+
+/* Динамик виден всегда, пока видео идёт: звук — главное, что захочется включить */
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__ui { opacity: 1; background: none; pointer-events: none; }
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__toggle { display: none; }
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__sound { pointer-events: auto; }
+
+.mobui-online__trailer::after { display: none !important; }
+
+/* ---------- Трейлер: управление как у YouTube на телефоне ---------- */
+.mobui-tr__ui { background: rgba(0, 0, 0, 0.36); }
+
+/* Пауза / play — крупный значок без подложки */
+.mobui-tr__toggle {
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.48));
+}
+
+.mobui-tr__toggle:active { background: rgba(255, 255, 255, 0.12); }
+.mobui-tr__i-play svg { width: 26px; height: 34px; margin-left: 6px; }
+.mobui-tr__i-pause svg { width: 36px; height: 36px; }
+
+/* Низ: время слева, звук и «на весь экран» справа, тонкая шкала по краю */
+.mobui-tr__bar {
+    position: absolute;
+    left: 12px;
+    right: 4px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mobui-tr__time { flex: 1; font: 500 12px/14px var(--mu-sans); color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+.mobui-tr__bar .mobui-tr__btn {
+    position: static;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
+}
+
+.mobui-tr__bar .mobui-tr__btn svg { width: 20px; height: 20px; }
+.mobui-tr__full path { fill: none; }
+
+.mobui-tr__line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.24); }
+.mobui-tr__line > div { height: 100%; width: 0; background: #fff; }
+
+/* Пока видео идёт и управление спрятано — ничего поверх, только картинка */
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__ui { opacity: 0; pointer-events: none; }
+.mobui-online__trailer.playing:not(.ui) .mobui-tr__sound { pointer-events: none; }
+
+/* ---------- Трейлер: компактное управление ---------- */
+/* Шкала — всегда по нижнему краю; строка управления — по тапу и на паузе */
+.mobui-tr__line { z-index: 6; height: 2px; }
+.mobui-online__trailer:not(.playing) .mobui-tr__line { opacity: 0; }
+
+.mobui-tr__ui { background: linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.56) 100%) !important; }
+.mobui-online__trailer.paused .mobui-tr__ui { opacity: 1; pointer-events: auto; }
+
+.mobui-tr__bar { left: 4px; right: 4px; bottom: 6px; gap: 0; }
+.mobui-tr__bar .mobui-tr__btn { width: 40px; height: 40px; }
+.mobui-tr__bar .mobui-tr__btn svg { width: 18px; height: 18px; }
+.mobui-tr__bar .mobui-tr__i-play svg { width: 12px; height: 16px; margin-left: 2px; }
+.mobui-tr__bar .mobui-tr__i-pause svg { width: 18px; height: 18px; }
+.mobui-tr__toggle { position: static !important; margin: 0 !important; }
+.mobui-tr__time { flex: 1; padding-left: 2px; }
+
+/* У фильма нет бейджа S•E — время и шкала всё равно внизу кадра */
+.mobui-ep__tbot { margin-top: auto; }
+
+/* Пауза: YouTube показывает поверх видео свои название, «More videos» и логотип —
+   отключить нельзя, поэтому на паузе видео закрыто кадром-обложкой */
+.mobui-online__trailer.paused .mobui-online__poster-img { opacity: 1 !important; transition: none; }
+
+/* iOS рисует iframe поверх соседей без своего слоя — обложку поднимаем на отдельный слой,
+   иначе на паузе сквозь неё видны название, «More videos» и логотип YouTube */
+.mobui-online__yt { z-index: 0; }
+.mobui-online__poster-img { z-index: 2; -webkit-transform: translateZ(0); transform: translateZ(0); will-change: opacity; }
+.mobui-tr__ui { -webkit-transform: translateZ(0); transform: translateZ(0); }
+.mobui-tr__line { -webkit-transform: translateZ(0); transform: translateZ(0); }
+
+/* «Подробнее»: справа воздуха как слева от текста */
+.mobui-online__more { padding: 7px 10px 7px 12px; gap: 6px; }
+
+/* Пока ролик готовится под обложкой — значок загрузки, чтобы не казалось, что всё зависло */
+.mobui-online__trailer::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    z-index: 3;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    border-top-color: #fff;
+    animation: mobui-spin 0.8s linear infinite;
+    pointer-events: none;
+}
+
+.mobui-online__trailer.playing::before,
+.mobui-online__trailer.idle::before,
+.mobui-online__trailer.paused::before { display: none; }
+
+@keyframes mobui-spin { to { transform: rotate(360deg); } }
+
+.mobui-online__trailer.resuming .mobui-online__poster-img { opacity: 1 !important; transition: none; }
+.mobui-online__trailer.resuming::before { display: block !important; }
+
+/* «Подробнее»: бюджет и сборы, режиссёр отдельно, актёры строкой ниже */
+.mobui-online__people,
+.mobui-online__crew { flex-direction: column; gap: 8px; overflow: visible; margin: 0; padding: 0; }
+.mobui-online__label { font: 500 12px/14px var(--mu-mono); color: var(--mu-text-3); }
+.mobui-online__strip {
+    display: flex;
+    gap: 8px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.mobui-online__strip::-webkit-scrollbar { display: none; }
+
+/* бюджет и сборы — та же плашка, что у рейтингов */
+
+/* ---------- Онлайн: «Похожие» после списка — ряд с главной ---------- */
+body.mobui-onl .mobui-related { order: 100000; margin: 16px -16px 0; padding-bottom: 0; width: auto; }
+body.mobui-onl .mobui-related .items-line__head { padding: 0 16px; }
+body.mobui-onl .mobui-related .scroll__content {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+body.mobui-onl .mobui-related .scroll__content::-webkit-scrollbar { display: none; }
+body.mobui-onl .mobui-related .scroll__body { padding: 0 16px !important; flex-direction: row !important; gap: 16px !important; }
+
+/* Разделитель между описанием и выбором источника */
+.mobui-online__sep { height: 1px; flex: none; background: rgba(255, 255, 255, 0.2); }
+
+/* ---------- Карточки вариантов: макеты 376:1568, 381:1076, 384:30, 384:333 ---------- */
+/* Кадр: сверху S•E и глаз (начатая серия/фильм), снизу процент слева и время справа, под ними шкала */
+.mobui-ep__tags { align-items: stretch; }
+.mobui-ep__ttop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mobui-ep__eye { display: none; margin-left: auto; line-height: 0; }
+.mobui-ep__eye svg { width: 16px; height: 16px; }
+.mobui-ep--grid:not(.mobui-ep--movie) .mobui-ep__eye svg { width: 24px; height: 24px; }
+.mobui-ep__trow { display: flex; align-items: center; justify-content: space-between; gap: 8px; align-self: stretch; }
+.mobui-ep__tbot { align-items: stretch !important; }
+.mobui-ep__pct:empty { display: none !important; }
+/* без процента время остаётся слева, как раньше */
+.mobui-ep__trow .mobui-ep__time:only-child,
+.mobui-ep__pct[style*="none"] + .mobui-ep__time { margin-right: auto; }
+
+/* ---------- Фильм ---------- */
+/* Сетка: две колонки 177×100, между карточками 16 */
+body.mobui-onl .explorer__files-body .scroll__body.mobui-ep--grid.mobui-ep--movie {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 16px;
+}
+body.mobui-onl .scroll__body.mobui-ep--grid.mobui-ep--movie > *:not(.online-prestige) { grid-column: 1 / -1; }
+body.mobui-onl .scroll__body.mobui-ep--grid.mobui-ep--movie > .mobui-online { margin-bottom: 8px; }
+body.mobui-onl .mobui-ep--grid.mobui-ep--movie .online-prestige.mobui-ep { gap: 12px !important; min-width: 0; }
+body.mobui-onl .mobui-ep--grid.mobui-ep--movie .mobui-ep .online-prestige__img { height: 100px !important; border-radius: 8px; }
+body.mobui-onl .mobui-ep--grid.mobui-ep--movie .mobui-ep .online-prestige__img > img { border-radius: 8px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__tags { inset: 8px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep--started .mobui-ep__tags { bottom: 8px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__tbot { gap: 8px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__ibar,
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__ibar > div { height: 4px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__info { gap: 12px; min-width: 0; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__head + .mobui-ep__descr { margin-top: -4px; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobui-ep--grid.mobui-ep--movie .mobui-ep__descr { font: 500 12px/16px var(--mu-sans); color: rgba(255, 255, 255, 0.48); -webkit-line-clamp: 2; }
+/* Список фильма: название 16/20, слоган 12/16 */
+.mobui-ep--list.mobui-ep--movie .mobui-ep__title { font: 500 16px/20px var(--mu-sans); white-space: normal; }
+/* Список: без подложки у всех карточек (в макетах её нет), кадр скруглён целиком; нажатие — как у меню */
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep { border-color: transparent !important; background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 !important; }
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active { background: rgba(255, 255, 255, 0.08) !important; }
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img,
+body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 8px; }
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep { gap: 16px !important; }
+/* Разделитель по макету: белый 8%, по 24 px до «Подробнее» и до источника (в колонке gap 16 + 8) */
+.mobui-online__sep { background: rgba(255, 255, 255, 0.08); margin: 8px 0 0; }
+/* Пока скелетон, шапка прозрачная, а не скрытая: трейлер уже играет под обложкой, и его
+   5 секунд «загрузки» совпадают с загрузкой страницы (скрытый плеер браузер не запускает) */
+body.mobui-onl .scroll__body.mobui-onl-wait > .mobui-online { visibility: visible !important; opacity: 0; pointer-events: none; }
+/* Список: текстовая колонка до правого края, иначе шкала у каждой карточки своей длины */
+.mobui-ep--list .mobui-ep__info { flex: 1 1 auto; min-width: 0; align-self: stretch; }
+/* Длинные названия (у PidTor в одном файле куча озвучек) — не больше двух строк с многоточием */
+.mobui-ep--movie .mobui-ep__title {
+    white-space: normal !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+/* ---------- Настройки Fluidity: разделы через линию, как в шторке меню ---------- */
+body.mobui .mobui-settings-own .settings-param-title {
+    position: relative;
+    margin-top: 12px !important;
+    padding-top: 20px !important;
+    padding-bottom: 4px !important;
+}
+body.mobui .mobui-settings-own .settings-param-title::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- UAFresh в нашем виде: его страница работает невидимо, сверху наша ---------- */
+body.mobui-uaf .uakino-online { background: none !important; }
+body.mobui-uaf .uakino-online__head,
+body.mobui-uaf .uakino-online__filters:not(.uakino-online__actions),
+body.mobui-uaf .uakino-online__tabs,
+body.mobui-uaf .uakino-online__thumb,
+body.mobui-uaf .uakino-online__title,
+body.mobui-uaf .uakino-online__info,
+body.mobui-uaf .uakino-online__timeline,
+body.mobui-uaf .uakino-online__viewed,
+body.mobui-uaf .mobui-uaf-raw { display: none !important; }
+body.mobui-uaf .uakino-online__body {
+    display: flex !important;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0 16px calc(112px + var(--mu-safe-bottom)) !important;
+}
+/* список UAFresh — обёртка; карточки ведут себя как прямые элементы страницы */
+body.mobui-uaf .uakino-online__list { display: contents !important; }
+body.mobui-uaf .uakino-online__item { width: auto !important; margin: 0 !important; transform: none !important; }
+body.mobui-uaf .uakino-online__item.focus .uakino-online__thumb { box-shadow: none !important; }
+body.mobui-uaf .uakino-online__body.mobui-ep--grid.mobui-ep--movie {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 16px;
+}
+body.mobui-uaf .uakino-online__body.mobui-ep--grid.mobui-ep--movie > *:not(.uakino-online__list) { grid-column: 1 / -1; }
+body.mobui-uaf .uakino-online__body.mobui-ep--grid.mobui-ep--movie > .mobui-online { margin-bottom: 8px; }
+body.mobui-uaf .uakino-online__body.mobui-onl-wait > * { visibility: hidden !important; }
+body.mobui-uaf .uakino-online__body.mobui-onl-wait > .mobui-online { visibility: visible !important; opacity: 0; pointer-events: none; }
+body.mobui-uaf .uakino-online__body.mobui-onl-in > * { animation: mobui-onl-in 0.3s ease both; }
+body.mobui-uaf .uakino-online .scroll__body { position: relative; }
+/* сообщения UAFresh (нет видео, нужен вход) — нашим шрифтом */
+body.mobui-uaf .uakino-online__empty { padding: 24px 0; font: 400 14px/20px var(--mu-sans); color: var(--mu-text-2); text-align: center; }
+body.mobui-uaf .uakino-online__login .uakino-online__filter,
+body.mobui-uaf .uakino-online__actions .uakino-online__filter {
+    display: inline-flex; padding: 10px 16px; margin: 0 8px 8px 0; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.08);
+    font: 500 14px/20px var(--mu-sans); color: #fff; transform: none !important;
+}
+/* Сезон без озвучки (или наоборот) — кнопка на всю ширину */
+.mobui-online__row--one > * { flex: 1 1 auto !important; max-width: none !important; width: 100% !important; }
+
+/* Во время проигрывания поля вокруг видео (безопасные зоны на повёрнутом экране) — чёрные,
+   а не цвет страницы или последней открытой шторки */
+html.mobui-player-black,
+html.mobui-player-black body,
+body.mobui-player-open { background: #000 !important; background-color: #000 !important; }
+/* Фоновые слои страницы под плеером не нужны: iOS берёт цвет поля у края экрана
+   с фиксированных слоёв (наш меш-фон, фон Lampa) — отсюда синяя полоса справа */
+body.mobui-player-open .mobui-bg,
+body.mobui-player-open > .background { visibility: hidden !important; }
+/* Диагностика поверх плеера: сверху, не перехватывает касания */
+/* Иконки в пунктах шторок (меню «Ещё» плеера и т. п.) — 24px, как в меню и настройках */
+body.mobui .selectbox-item__icon:has(> svg) { margin-right: 16px !important; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; }
+body.mobui .selectbox-item__icon > svg { width: 24px !important; height: 24px !important; display: block; color: #fff; }
+
+/* ---------- Полный список подборки («Ещё»): сетка в две колонки ----------
+   Старая Lampa: .category-full, новая: .mapping--grid */
+body.mobui .category-full,
+body.mobui .mapping--grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px 16px;
+    padding: 8px 24px 120px !important;
+    align-items: start;
+    box-sizing: border-box;
+    width: 100% !important;
+}
+body.mobui .category-full .card.mobui-card-el,
+body.mobui .mapping--grid .card.mobui-card-el {
+    width: auto !important;
+    min-width: 0;
+    float: none !important;
+}
+body.mobui .category-full .card.mobui-card-el .card__view,
+body.mobui .mapping--grid .card.mobui-card-el .card__view {
+    height: auto;
+    aspect-ratio: 2 / 3;
+}
+body.mobui .category-full .card.mobui-card-el.card--collection .card__view,
+body.mobui .mapping--grid .card.mobui-card-el.card--collection .card__view { aspect-ratio: auto; }
+body.mobui .category-full .category-full__more,
+body.mobui .mapping--grid > :not(.card) { grid-column: 1 / -1; margin-top: 0; }
+/* Повтор карточки в полном списке (TMDB отдаёт один фильм на соседних страницах) */
+body.mobui .card.mobui-dup { display: none !important; }
+/* Заглушка слайдера, пока он грузится: тот же размер, без содержимого */
+.mobui-hero--wait { pointer-events: none; }
+.mobui-hero--wait .mobui-hero__pager { opacity: 0.4; }
+/* Скелетон слайдера: переливающийся постер, кнопка и закладка — как скелетон онлайна */
+.mobui-hero--wait .mobui-hero__poster.mobui-skel__b { height: auto; border-radius: 24px; }
+.mobui-hero--wait .mobui-hero-skel__watch { display: block; width: 180px; height: 48px; border-radius: 999px; }
+.mobui-hero--wait .mobui-hero-skel__book { display: block; width: 48px; height: 48px; border-radius: 50%; }
+
+/* ---------- Плейлист плеера (макет «Online - Player (Playlist)», 320 px) ---------- */
+@media screen and (min-width: 481px) {
+    body.mobui .selectbox.mobui-pl .selectbox__content { width: 320px !important; padding-top: var(--mu-safe-top) !important; }
+}
+body.mobui .mobui-pl .selectbox__head { padding: 12px 12px 12px 16px !important; min-height: 56px; box-sizing: border-box; }
+body.mobui .mobui-pl .selectbox__title { font: 500 20px/24px var(--mu-sans) !important; }
+body.mobui .mobui-pl .mobui-sheet__close { width: 32px; height: 32px; }
+body.mobui .mobui-pl .mobui-sheet__close svg { width: 17.5px; height: 17.5px; }
+body.mobui .mobui-pl .scroll__content { padding: 8px 0 16px !important; }
+body.mobui .mobui-pl .selectbox-item { padding: 0 !important; margin: 0 16px 16px !important; min-height: 0; border: 0 !important; border-radius: 4px; background: transparent !important; }
+body.mobui .mobui-pl .selectbox-item.focus,
+body.mobui .mobui-pl .selectbox-item:active { background: transparent !important; }
+body.mobui .mobui-pl .selectbox-item:active .mobui-pl__row { opacity: 0.7; }
+body.mobui .mobui-pl .selectbox-item .mobui-pl__hidden { display: none !important; }
+body.mobui .mobui-pl .selectbox-item::after,
+body.mobui .mobui-pl .selectbox-item.selected::after { display: none !important; }
+.mobui-pl__row { display: flex; align-items: center; gap: 12px; width: 100%; height: 50px; min-width: 0; }
+.mobui-pl__thumb { position: relative; flex-shrink: 0; width: 88px; height: 50px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.06); }
+.mobui-pl__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body.mobui .mobui-pl__time { position: absolute; left: 4px; bottom: 4px; padding: 3px 4px; border-radius: 6px; font: 700 10px/12px var(--mu-mono); }
+body.mobui .mobui-pl--started .mobui-pl__time { bottom: 10px; }
+.mobui-pl__bar { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.24); overflow: hidden; }
+.mobui-pl__bar > div { height: 100%; background: #fff; border-radius: 2px; }
+.mobui-pl__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.mobui-pl__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 20px; }
+body.mobui .mobui-pl__top .mobui-rating { padding: 3px 4px; border-radius: 6px; gap: 2px; font: 500 10px/12px var(--mu-mono); }
+body.mobui .mobui-pl__top .mobui-rating svg { width: 10px; height: 10px; }
+.mobui-pl__date { font: 500 12px/14px var(--mu-sans); color: rgba(255, 255, 255, 0.48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobui-pl__seen { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; font: 700 10px/12px var(--mu-mono); letter-spacing: 0.5px; text-transform: uppercase; color: #fff; }
+.mobui-pl__seen svg { width: 16px; height: 16px; }
+.mobui-pl__title { font: 500 14px/16px var(--mu-sans); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobui-pl--seen .mobui-pl__thumb img { opacity: 0.5; }
+.mobui-pl--seen .mobui-pl__title { color: rgba(255, 255, 255, 0.48); }
+/* Мало места под имя источника — источник на всю ширину, «Обратный» и «Вид» строкой ниже */
+.mobui-online__row--wrap { flex-wrap: wrap; }
+.mobui-online__row--wrap .mobui-online__source { flex: 1 1 100%; }
+.mobui-online__row--wrap .mobui-online__sort,
+.mobui-online__row--wrap .mobui-online__view { flex: 1 1 0; justify-content: center; }
+
+/* ---------- Загрузка Lampa («Загрузка…» при запуске серии): над табами, в нашем стиле ---------- */
+body.mobui .loading-layer {
+    background: transparent !important;
+    padding-bottom: calc(var(--mu-safe-bottom) + 96px) !important;
+}
+body.mobui-player-open .loading-layer { padding-bottom: calc(var(--mu-safe-bottom) + 24px) !important; }
+body.mobui .loading-layer__box {
+    gap: 10px;
+    padding: 8px 18px 8px 10px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass) !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.28));
+    color: #fff;
+}
+body.mobui .loading-layer__ico { width: 24px; height: 24px; order: -1; }
+body.mobui .loading-layer__text { font: 500 15px/20px var(--mu-sans); margin: 0 !important; padding: 0 !important; }
+
+/* Следующая серия не стартовала сама (браузер ждёт нажатия) — кнопка «Далее» по центру плеера.
+   Загрузку Lampa в это время прячем: видео не грузится, а ждёт нажатия */
+.mobui-autoplay {
+    position: fixed; inset: 0; z-index: 10000;
+    display: flex; align-items: center; justify-content: center;
+}
+.mobui-autoplay__btn {
+    display: flex; align-items: center; gap: 10px;
+    height: 48px; padding: 0 24px 0 20px; border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    color: #fff; font: 500 16px/20px var(--mu-sans);
+}
+.mobui-autoplay__btn svg { width: 12px; height: 16px; }
+.mobui-autoplay__btn path { fill: #fff; }
+body.mobui-autoplay-wait .player-video__loader,
+body.mobui-autoplay-wait .loading-layer { display: none !important; }
+
+/* ---------- Ряды управления онлайна по макету «Online - Anime Cover (List) - UA» ----------
+   Источник — своей строкой, под ним серии/сезон и озвучка, черта, «Обратный» и «Сетка»
+   по краям, ниже — диапазоны серий (только у сериала без сезонов и больше 50 серий) */
+.mobui-online__row { margin-top: 0; }
+.mobui-online__ctl,
+.mobui-online__pick { border-radius: 8px; }
+.mobui-online__pick > div { gap: 4px; }
+.mobui-online__pick small { font: 500 10px/12px var(--mu-mono); color: rgba(255, 255, 255, 0.64); }
+.mobui-online__pick { min-height: 48px; padding: 7px 12px; }
+
+.mobui-online__source.mobui-online__pick { flex: none; width: 100%; min-height: 64px; padding: 11px 12px; }
+.mobui-online__source.mobui-online__pick > div { gap: 8px; flex: 1; }
+.mobui-online__srcline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mobui-online__source .mobui-online__q {
+    flex: none; padding: 3px 8px; border-radius: 4px; background: #fff; color: #292929;
+    font: 700 12px/14px var(--mu-mono); text-transform: uppercase;
+}
+.mobui-online__source .mobui-online__name { font: 500 14px/16px var(--mu-sans); color: #fff; }
+
+.mobui-online--flat .mobui-online__season { cursor: default; }
+.mobui-online--flat .mobui-online__season svg { display: none; }
+.mobui-online--flat .mobui-online__season:active { background: var(--mu-glass); }
+
+.mobui-online__sep--tools { margin: 2px 0 0 !important; }
+.mobui-online__row--tools { justify-content: space-between; }
+.mobui-online__row--tools .mobui-online__ctl { flex: none; height: 36px; padding: 7px 12px; }
+.mobui-online__row--end { justify-content: flex-end; }
+
+.mobui-online__ranges {
+    display: flex; gap: 8px; margin: 8px -16px 0; padding: 0 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.mobui-online__ranges:empty { display: none; }
+.mobui-online__ranges::-webkit-scrollbar { display: none; }
+.mobui-online__range {
+    flex: none; height: 36px; box-sizing: border-box; padding: 9px 12px; border-radius: 999px;
+    border: 1px solid var(--mu-glass-border); background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    font: 500 14px/16px var(--mu-sans); color: #fff; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.mobui-online__range.on { background: #fff; border-color: #fff; color: #292929; }
+
+/* Серии вне выбранного диапазона */
+body.mobui-onl .online-prestige.mobui-ep.mobui-ep--out { display: none !important; }
+
+/* «Невышедшие» серии Lampac, которых на самом деле нет у озвучки (сквозная нумерация) */
+body.mobui-onl .online-prestige.mobui-ep--ghost { display: none !important; }
+
+/* Список серий ещё грузится: поле сезона/серий — скелетоном */
+.mobui-online--loading .mobui-online__season small,
+.mobui-online--loading .mobui-online__season b {
+    color: transparent !important; border-radius: 4px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.06) 100%);
+    background-size: 200% 100%; animation: mobui-skel 1.4s ease-in-out infinite;
+}
+.mobui-online--loading .mobui-online__season small { width: 56px; }
+.mobui-online--loading .mobui-online__season b { width: 72px; }
+.mobui-online--loading .mobui-online__season svg,
+.mobui-online--loading .mobui-online__ranges { visibility: hidden; }
+
+/* Кнопка «Смотреть/Продолжить», пока список серий не пришёл */
+.mobui-online__watch.mobui-skel-btn {
+    color: transparent !important; pointer-events: none; min-width: 180px; border-color: transparent !important;
+    box-shadow: none !important;
+    /* Кнопка лежит на картинке — скелетон стеклянный (размытие под ним) с ярким бегущим бликом,
+       чтобы на любом кадре читалось «загружается», а не «полупрозрачная кнопка» */
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0.16) 30%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.16) 70%) !important;
+    background-size: 250% 100% !important; animation: mobui-skel 1.1s linear infinite;
+}
+.mobui-online__watch.mobui-btn-in { animation: mobui-btn-in .35s ease-out; }
+@keyframes mobui-btn-in { from { opacity: 0; } to { opacity: 1; } }
+.mobui-online__watch.mobui-skel-btn svg,
+.mobui-online__watch.mobui-skel-btn span { visibility: hidden; }
+
+/* ---------- Значки «в закладках / нравится / позже» на карточках Lampa ----------
+   Сами значки рисует Lampa (.card__icon.icon--book/like/wath), меняем только вид:
+   столбик стеклянных кружков 24px справа внизу постера. «История» и ряд «Продолжить» — без значков */
+body.mobui .card.mobui-card-el .card__icons { top: auto !important; left: auto !important; right: 8px !important; bottom: 8px !important; display: block; }
+body.mobui .card.mobui-card-el .card__icons-inner {
+    display: flex; flex-direction: column; gap: 4px; padding: 0 !important; margin: 0 !important; border-radius: 0 !important;
+    background: none !important; box-shadow: none !important;
+    /* Lampa на iOS и в браузере кладёт под значки размытую подложку — у нас кружки сами стеклянные */
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+body.mobui .card.mobui-card-el .card__icons-inner::before { display: none !important; }
+body.mobui .card.mobui-card-el .card__icon {
+    width: 24px !important; height: 24px !important; margin: 0 !important; padding: 0 !important; flex: none; box-sizing: border-box; border-radius: 12px !important;
+    border: 1px solid var(--mu-glass-border); background-color: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    background-repeat: no-repeat !important; background-position: 50% 50% !important;
+}
+body.mobui .card.mobui-card-el .card__icon.icon--book { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M10.5%203.5C10.7652%203.5%2011.0196%203.60536%2011.2071%203.79289C11.3946%203.98043%2011.5%204.23478%2011.5%204.5V12C11.5%2012.0876%2011.477%2012.1736%2011.4332%2012.2494C11.3895%2012.3253%2011.3267%2012.3884%2011.2509%2012.4323C11.1752%2012.4763%2011.0892%2012.4995%2011.0017%2012.4998C10.9141%2012.5001%2010.828%2012.4774%2010.752%2012.434L8.496%2011.145C8.34494%2011.0587%208.17397%2011.0133%208%2011.0133C7.82603%2011.0133%207.65506%2011.0587%207.504%2011.145L5.248%2012.434C5.17197%2012.4774%205.08587%2012.5001%204.99831%2012.4998C4.91075%2012.4995%204.82481%2012.4763%204.74907%2012.4323C4.67334%2012.3884%204.61047%2012.3253%204.56676%2012.2494C4.52305%2012.1736%204.50003%2012.0876%204.5%2012V4.5C4.5%204.23478%204.60536%203.98043%204.79289%203.79289C4.98043%203.60536%205.23478%203.5%205.5%203.5H10.5Z%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%220.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") !important; background-size: 16px 16px !important; }
+body.mobui .card.mobui-card-el .card__icon.icon--like { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20d%3D%22M1%204.74999C1.00001%204.19359%201.1688%203.65028%201.48407%203.19182C1.79934%202.73336%202.24626%202.38132%202.7658%202.18219C3.28535%201.98306%203.85308%201.94621%204.39401%202.07651C4.93493%202.20681%205.42361%202.49813%205.7955%202.91199C5.82169%202.94%205.85336%202.96232%205.88854%202.97759C5.92372%202.99285%205.96165%203.00073%206%203.00073C6.03835%203.00073%206.07628%202.99285%206.11146%202.97759C6.14664%202.96232%206.17831%202.94%206.2045%202.91199C6.57522%202.49544%207.06401%202.20167%207.60582%202.06979C8.14762%201.93791%208.71675%201.97416%209.23744%202.17373C9.75813%202.3733%2010.2057%202.72672%2010.5206%203.18694C10.8354%203.64717%2011.0027%204.19237%2011%204.74999C11%205.89499%2010.25%206.74999%209.5%207.49999L6.754%2010.1565C6.66083%2010.2635%206.54596%2010.3494%206.41702%2010.4086C6.28808%2010.4678%206.14802%2010.4989%206.00614%2010.4998C5.86427%2010.5007%205.72382%2010.4714%205.59414%2010.4139C5.46446%2010.3563%205.34851%2010.2718%205.254%2010.166L2.5%207.49999C1.75%206.74999%201%205.89999%201%204.74999Z%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%220.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") !important; background-size: 12px 12px !important; }
+body.mobui .card.mobui-card-el .card__icon.icon--wath { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20d%3D%22M6%200.625C8.96853%200.625%2011.375%203.03147%2011.375%206C11.375%208.96853%208.96853%2011.375%206%2011.375C3.03147%2011.375%200.625%208.96853%200.625%206C0.625%203.03147%203.03147%200.625%206%200.625ZM6%202.75C5.58579%202.75%205.25%203.08579%205.25%203.5V6C5.25%206.19891%205.32907%206.38962%205.46973%206.53027L6.96973%208.03027C7.26262%208.32317%207.73738%208.32317%208.03027%208.03027C8.32317%207.73738%208.32317%207.26262%208.03027%206.96973L6.75%205.68945V3.5C6.75%203.08579%206.41421%202.75%206%202.75Z%22%20fill%3D%22white%22/%3E%3C/svg%3E") !important; background-size: 12px 12px !important; }
+body.mobui .card.mobui-card-el .card__icon.icon--history { display: none !important; }
+body.mobui .mobui-line--wide .card__icons { display: none !important; }
+
+/* ---------- Страница «Избранное» ---------- */
+.mobui-fav__body { display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; }
+.mobui-fav__sec + .mobui-fav__sec { margin-top: 8px; }
+.mobui-fav__tabs { display: flex; gap: 12px; padding: 0 24px; overflow-x: auto; scrollbar-width: none; }
+.mobui-fav__tabs::-webkit-scrollbar { display: none; }
+.mobui-fav__tab {
+    flex: none; display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box;
+    padding: 9px 10px 9px 16px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mobui-fav__tab span { font: 600 12px/16px var(--mu-mono); text-transform: uppercase; color: rgba(255, 255, 255, 0.64); }
+.mobui-fav__tab b { font: 500 12px/16px var(--mu-mono); color: #fff; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.mobui-fav__tab.on { background: #fff; border-color: #fff; }
+.mobui-fav__tab.on span { color: #292929; }
+.mobui-fav__tab.on b { background: #292929; color: #fff; }
+
+.mobui-fav__sec { display: flex; flex-direction: column; gap: 16px; }
+.mobui-fav__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; }
+.mobui-fav__title { font: 500 20px/24px var(--mu-sans); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobui-fav__title span { color: rgba(255, 255, 255, 0.48); margin-left: 4px; }
+.mobui-fav__all {
+    flex: none; display: flex; align-items: center; gap: 4px; padding: 7px 5px 7px 12px; border-radius: 8px;
+    border: 1px solid var(--mu-glass-border); background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    font: 400 14px/16px var(--mu-mono); color: #fff; cursor: pointer;
+}
+.mobui-fav__all svg { width: 16px; height: 16px; }
+.mobui-fav__row { display: flex; gap: 16px; padding: 0 24px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.mobui-fav__row::-webkit-scrollbar { display: none; }
+
+.mobui-fav--empty .mobui-fav__body { min-height: calc(100vh - 260px); justify-content: center; }
+.mobui-fav__empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; }
+.mobui-fav__empty-t { font: 500 32px/40px var(--mu-sans); color: #fff; }
+.mobui-fav__empty-d { font: 400 16px/24px var(--mu-sans); color: rgba(255, 255, 255, 0.64); margin-top: 24px; max-width: 338px; }
+.mobui-fav__update { margin-top: 32px; }
+.mobui-fav__update svg { width: 20px; height: 20px; }
+
+/* ---------- Плавность ---------- */
+/* Таб-бар: белая пилюля едет к нажатому табу, цвет иконок и подписей меняется плавно */
+.mobui-tabbar__tabs { position: relative; }
+.mobui-tabbar__pill {
+    --i: 0; --n: 4;
+    position: absolute; top: 3px; bottom: 3px; border-radius: 24px; background: #fff;
+    left: calc(4px + var(--i) * (100% - 8px) / var(--n)); width: calc((100% - 8px) / var(--n));
+    transition: left 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+    pointer-events: none; z-index: 0;
+}
+
+/* Кнопка «Назад» выезжает слева и плавно сдвигает табы; скрывается тем же движением
+   в обратную сторону. Все свойства — с одной длительностью и кривой, чтобы уход был
+   точным зеркалом появления (раньше прозрачность гасла раньше, и кнопка «пропадала») */
+.mobui-tabbar__back {
+    display: flex !important; width: 0 !important; margin-right: -8px; opacity: 0; transform: scale(0.6);
+    border-width: 0 !important; overflow: hidden; pointer-events: none;
+    transition: width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), margin-right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mobui-tabbar.with-back .mobui-tabbar__back {
+    width: 56px !important; margin-right: 0; opacity: 1; transform: none; border-width: 1px !important; pointer-events: auto;
+}
+.mobui-tabbar__pill--off { opacity: 0; }
+.mobui-tab { position: relative; z-index: 1; transition: color 0.2s; }
+.mobui-tab.active { background: transparent !important; }
+
+/* Смена страниц: у Lampa старая и новая страницы 0,3 с проявляются друг сквозь друга, и между ними
+   мелькал пустой тёмный экран. Старая уходит сразу, новая быстро проявляется с лёгким подъёмом */
+body.mobui .activity { transition: none !important; }
+body.mobui .activity--active { animation: mobui-page-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes mobui-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* Вернулись на главную из поиска или настроек — она уже была под ними, просто мягко проявляем */
+body.mobui .activity--active.mobui-reveal { animation: mobui-page-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+    body.mobui .activity--active { animation: none; }
+    .mobui-tabbar__pill, .mobui-tabbar__back { transition: none; }
+}
+
+/* «Обновить» в избранном: стрелки крутятся, пока идёт загрузка */
+.mobui-fav__update.mobui-busy { pointer-events: none; opacity: 0.8; }
+.mobui-fav__update.mobui-busy svg { animation: mobui-spin-cw 0.9s linear infinite; }
+@keyframes mobui-spin-cw { to { transform: rotate(360deg); } }
+
+/* ---- Обложка онлайна «Постер на всю ширину» (макет Online - Full Cover) ----
+   Постер без текста 2:3 во всю ширину от верха шапки, низ плавно растворяется.
+   Название, подпись, рейтинги и описание лежат на его нижней части */
+.mobui-online.mobui-online--full { position: relative; z-index: 0; }
+.mobui-online--full .mobui-online__cover {
+    margin: 0 -16px;
+    position: relative;
+    height: calc(150vw - 192px);
+}
+.mobui-online--full .mobui-online__poster {
+    position: static;
+    height: 100%;
+    border-radius: 0;
+    overflow: visible;
+    background: none;
+}
+.mobui-online--full .mobui-online__poster::before,
+.mobui-online--full .mobui-online__poster::after,
+.mobui-online--full .mobui-online__logo { display: none; }
+/* Страница с постером на всю ширину начинается от верха шапки: постер в списке заходит под неё */
+.activity.mobui-act-full { top: calc(-1 * var(--mu-head)) !important; height: calc(100% + var(--mu-head)) !important; }
+.mobui-online--full .mobui-online__img {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 150vw;
+    z-index: -1;
+    -webkit-mask-image: linear-gradient(180deg, #000 50%, rgba(0,0,0,.998) 54.17%, rgba(0,0,0,.981) 58.33%, rgba(0,0,0,.938) 62.5%, rgba(0,0,0,.852) 66.67%, rgba(0,0,0,.711) 70.83%, rgba(0,0,0,.5) 75%, rgba(0,0,0,.289) 79.17%, rgba(0,0,0,.148) 83.33%, rgba(0,0,0,.063) 87.5%, rgba(0,0,0,.019) 91.67%, rgba(0,0,0,.01) 95.83%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 50%, rgba(0,0,0,.998) 54.17%, rgba(0,0,0,.981) 58.33%, rgba(0,0,0,.938) 62.5%, rgba(0,0,0,.852) 66.67%, rgba(0,0,0,.711) 70.83%, rgba(0,0,0,.5) 75%, rgba(0,0,0,.289) 79.17%, rgba(0,0,0,.148) 83.33%, rgba(0,0,0,.063) 87.5%, rgba(0,0,0,.019) 91.67%, rgba(0,0,0,.01) 95.83%, transparent 100%);
+}
+/* бейджи и закладка — на 24px ниже шапки */
+.mobui-online--full .mobui-online__badges { top: calc(var(--mu-full-head, 64px) + 24px); left: 16px; right: 72px; gap: 8px; }
+.mobui-online--full .mobui-online__poster > .mobui-online__favs { position: absolute; top: calc(var(--mu-full-head, 64px) + 24px); right: 16px; z-index: 3; }
+.mobui-online--full .mobui-online__bottom { left: 16px; right: 16px; bottom: 0; }
+.mobui-online--full .mobui-online__watch { padding: 16px 24px; gap: 12px; }
+.mobui-online--full .mobui-online__title { font: 500 24px/32px var(--mu-sans); margin-top: 0; }
+/* как в макете: до рейтингов 24px, описание 14/24 в три строки */
+.mobui-online--full .mobui-online__rates { margin-top: 8px; }
+.mobui-online--full .mobui-online__descr { font-size: 14px; -webkit-line-clamp: 3; }
+.mobui-online--full.mobui-online--open .mobui-online__descr { -webkit-line-clamp: unset; }
+/* Сплошной фон под «Постером на всю ширину»: цвет нижнего края постера, затемнение 24% как в макете */
+.mobui-bg--solid .mobui-bg__img { opacity: 0 !important; }
+.mobui-bg--solid .mobui-bg__overlay { background-color: rgba(0, 0, 0, 0.24); }
+/* Шапка над «Постером на всю ширину» — стеклянная, как в макете */
+body.mobui-full-head .mobui-head {
+    background: rgba(41, 41, 41, 0.32);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.28);
+}
+
+/* Страницы не тянутся вниз за начало (и вверх за конец) — без «резинового» отскока */
+body.mobui .activity .scroll:not(.scroll--horizontal),
+body.mobui .scroll__content { overscroll-behavior-y: none; }
+html, body { overscroll-behavior-y: none; }
+/* Скелетон для «Постера на всю ширину»: обложка той же формы, что постер — во всю ширину от верха шапки */
+.mobui-skel--full .mobui-skel__cover { margin-left: -16px; margin-right: -16px; height: calc(150vw - 192px); border-radius: 0; }
+
+/* Кнопка «Включить звук» поверх плеера Lampa (трейлер стартует без звука) */
+.mobui-yt-sound {
+    position: fixed;
+    left: 50%;
+    bottom: calc(150px + var(--mu-safe-bottom));
+    transform: translateX(-50%);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 20px 0 16px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    border: 1px solid var(--mu-glass-border);
+    background: var(--mu-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: #fff;
+    font: 600 16px/20px var(--mu-sans);
+    white-space: nowrap;
+}
+.mobui-yt-sound svg { width: 24px; height: 24px; }
+
+/* Nova Plus на странице онлайна: Fluidity делает её сама — блок Nova Plus прячем */
+.mobui-nova-off .nova-plus-root { display: none !important; }
+
+/* Варианты, когда источник не нашёл точного совпадения («Возможно, вы искали»):
+   строки во всю ширину и в сетке, и в списке — постер, название, год, стрелка */
+body.mobui-onl .scroll__body > .online-prestige--folder { grid-column: 1 / -1; }
+body.mobui-onl .online-prestige--folder.mobui-fold {
+    display: flex !important;
+    align-items: center;
+    gap: 16px;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 12px 16px 12px 12px !important;
+    box-sizing: border-box;
+    border-radius: 16px !important;
+    border: 1px solid var(--mu-glass-border);
+    background: rgba(255, 255, 255, 0.04) !important;
+    -webkit-tap-highlight-color: transparent;
+}
+body.mobui-onl .online-prestige--folder.mobui-fold:active { background: rgba(255, 255, 255, 0.08) !important; }
+body.mobui-onl .mobui-fold .online-prestige__folder {
+    flex-shrink: 0;
+    width: 64px !important;
+    height: 96px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+body.mobui-onl .mobui-fold .online-prestige__folder > img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0 !important; display: block; }
+body.mobui-onl .mobui-fold .online-prestige__folder > img[src*="img_broken"] { width: 32px !important; height: 32px !important; object-fit: contain; opacity: 0.3; }
+body.mobui-onl .mobui-fold .online-prestige__folder > svg { width: 32px !important; height: 32px !important; opacity: 0.5; }
+body.mobui-onl .mobui-fold .online-prestige__body { flex: 1; min-width: 0; padding: 0 !important; display: flex; flex-direction: column; gap: 4px; }
+body.mobui-onl .mobui-fold .online-prestige__head { display: block; margin: 0 !important; }
+body.mobui-onl .mobui-fold .online-prestige__title {
+    font: 600 16px/20px var(--mu-sans) !important;
+    color: #fff;
+    white-space: normal !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+body.mobui-onl .mobui-fold .online-prestige__time:empty { display: none; }
+body.mobui-onl .mobui-fold .online-prestige__time { font: 500 12px/16px var(--mu-mono); color: var(--mu-text-3); margin: 4px 0 0 !important; }
+body.mobui-onl .mobui-fold .online-prestige__footer { margin: 0 !important; display: block; }
+body.mobui-onl .mobui-fold .online-prestige__info { font: 500 12px/16px var(--mu-mono) !important; color: var(--mu-text-2) !important; white-space: normal; }
+body.mobui-onl .mobui-fold .online-prestige-split { margin: 0 6px; opacity: 0.6; }
+.mobui-fold__go { flex-shrink: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; opacity: 0.48; }
+.mobui-fold__go svg { width: 24px; height: 24px; }
+body.mobui-onl .scroll__body > .mobui-fold-title { grid-column: 1 / -1; font: 600 20px/28px var(--mu-sans); color: #fff; margin: 8px 0 0; }
