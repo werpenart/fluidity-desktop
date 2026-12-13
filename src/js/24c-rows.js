@@ -82,20 +82,32 @@
             // --- Колесо мыши над рядом листает его по одной карточке: фокус переходит на
             // соседнюю, ряд плавно доезжает так, чтобы она стояла у левого края (как в Lampa).
             // На первой карточке колесо вверх и на последней вниз листают уже страницу
+            // Цель пересчитывается каждый кадр: если Lampa на ходу дорисовывает карточки в конце
+            // ряда (она догружает их, когда ряд дошёл до края), ряд доезжает до нужной
+            var want = -1, until = 0;
             var glide = function () {
                 raf = 0;
-                if (target === null) return;
+                var c = cards().eq(want)[0];
+                if (!c) { target = null; return; }
+                var pad = parseFloat(getComputedStyle(sc.querySelector('.scroll__body')).paddingLeft) || 0;
+                var max = sc.scrollWidth - sc.clientWidth;
+                var desired = Math.max(0, c.offsetLeft - pad);
+                target = Math.min(max, desired);
                 var d = target - sc.scrollLeft;
-                if (Math.abs(d) < 1) { sc.scrollLeft = target; target = null; return; }
+                if (Math.abs(d) < 1) {
+                    sc.scrollLeft = target;
+                    // ряд ещё короче, чем нужно, — ждём догрузки карточек до 1,5 с
+                    if (desired > max + 1 && Date.now() < until) { raf = requestAnimationFrame(glide); return; }
+                    target = null;
+                    return;
+                }
                 sc.scrollLeft += d * 0.22;
                 raf = requestAnimationFrame(glide);
             };
             var bring = function (i) {
-                var c = cards().eq(i)[0];
-                if (!c) return;
-                var pad = parseFloat(getComputedStyle(sc.querySelector('.scroll__body')).paddingLeft) || 0;
-                var max = sc.scrollWidth - sc.clientWidth;
-                target = Math.max(0, Math.min(max, c.offsetLeft - pad));
+                want = i;
+                until = Date.now() + 1500;
+                target = sc.scrollLeft;
                 if (!raf) raf = requestAnimationFrame(glide);
             };
             var acc = 0, last = 0;
