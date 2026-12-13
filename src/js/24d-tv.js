@@ -90,6 +90,21 @@
 
         // Порядок строк для пульта = порядок на экране: слайдер, «Продолжить просмотр», ряды.
         // Скрытый ряд-источник слайдера — пропускаем
+        // Пульт: при переходе в ряд (вверх/вниз) фокус — на его первую карточку, ряд — в начало
+        firstCard: function (comp) {
+            if (comp.fdFirst) return;
+            comp.fdFirst = true;
+            var orig = comp.emit;
+            comp.emit = function (name) {
+                if (name === 'down' || name === 'up') {
+                    var to = comp.active + (name === 'down' ? 1 : -1);
+                    var it = comp.items[to];
+                    if (it && !it.fdHero) it.last = null;
+                }
+                return orig.apply(comp, arguments);
+            };
+        },
+
         sync: function () {
             var comp = this.main();
             if (!comp || !comp.items || !comp.scroll) return;
@@ -130,6 +145,7 @@
             if (hero.length && !comp.fdStarted) {
                 comp.fdStarted = true;
                 this.wrapScroll(comp, hero);
+                this.firstCard(comp);
                 var en = Lampa.Controller.enabled();
                 if (en && (en.name === 'items_line' || en.name === 'content')) { comp.active = 0; comp.items[0].toggle(); }
             }

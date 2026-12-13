@@ -13,9 +13,12 @@
             this.wheel();
         },
 
-        // Колесо мыши на главной: над рядом — листает этот ряд вбок (щелчок — одна карточка),
-        // над слайдером, заголовками и промежутками — плавно крутит страницу, как на сайте.
-        // Ничего не «прилипает» и фокус не прыгает. Пульт и клавиши — как раньше, через фокус
+        // Колесо мыши на главной.
+        //  • Страница — пока крутишь колесо, оно «держится» за то, что начало крутить: начал
+        //    листать страницу — она и листается, даже когда под курсор приезжают ряды.
+        //  • Ряд — если курсор спокойно стоит над рядом (≥ 0,35 с) и колесо начинают крутить,
+        //    ряд листается по одной карточке за щелчок, фокус переходит на следующую карточку
+        //    (как кнопка пульта). На краю ряда колесо дальше листает страницу.
         wheel: function () {
             var self = this;
             var mainOf = function (t) {
@@ -25,10 +28,18 @@
                 if (!act || act.component !== 'main') return null;
                 return a.querySelector('.activity__body > div > .scroll');
             };
+            // ряд под курсором и с какого момента курсор над ним
+            var hoverRow = null, hoverSince = 0;
+            document.addEventListener('mousemove', function (e) {
+                var r = e.target && e.target.closest ? e.target.closest('.items-line .scroll--horizontal') : null;
+                if (r !== hoverRow) { hoverRow = r; hoverSince = Date.now(); }
+            }, true);
             // Lampa ловит колесо старым событием mousewheel — на главной не пускаем
             document.addEventListener('mousewheel', function (e) {
                 if (mainOf(e.target)) e.stopPropagation();
             }, true);
+
+            var latch = null, latchAt = 0, acc = 0, stepAt = 0;
             document.addEventListener('wheel', function (e) {
                 var main = mainOf(e.target);
                 if (!main) return;
@@ -36,20 +47,30 @@
                 e.stopPropagation();
                 var k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;
                 var dx = e.deltaX * k, dy = e.deltaY * k;
-                if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+                var now = Date.now();
                 var row = e.target.closest('.items-line .scroll--horizontal');
-                if (row) {
-                    // над рядом колесо листает ряд: щелчок колеса — одна карточка, тачпад — плавно
-                    var d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-                    if (!d) return;
-                    if (Math.abs(d) >= 50 && e.deltaMode !== 0 || Math.abs(d) >= 50 && Math.abs(d) % 1 === 0 && !dx) {
-                        var c = $(row).find('.scroll__body').first().children('.card');
-                        var w = c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 300;
-                        self.glide(row, (d > 0 ? 1 : -1) * w * Math.max(1, Math.round(Math.abs(d) / 100)), true);
-                    }
-                    else self.glide(row, d * 1.5, true);
+
+                // новое движение колеса (пауза > 0,4 с) — решаем заново, что листать
+                if (!latch || now - latchAt > 400) {
+                    acc = 0;
+                    var steady = row && row === hoverRow && now - hoverSince >= 350;
+                    latch = (steady || (row && (e.shiftKey || Math.abs(dx) > Math.abs(dy)))) ? row : main;
                 }
-                else if (dy) self.glide(main, dy, false);
+                latchAt = now;
+
+                if (latch === main) { if (dy || dx) self.glide(main, dy || 0, false); return; }
+
+                // ряд: по одной карточке, не чаще чем раз в 0,18 с
+                var d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+                if (!d) return;
+                if (acc && (acc > 0) !== (d > 0)) acc = 0;
+                acc += d;
+                if (Math.abs(acc) < 40 || now - stepAt < 180) return;
+                var dir = acc > 0 ? 1 : -1;
+                acc = 0;
+                stepAt = now;
+                // край ряда — дальше листаем страницу
+                if (!self.step(latch, dir)) { latch = main; self.glide(main, dir * 160, false); }
             }, { capture: true, passive: false });
         },
 
@@ -131,21 +152,27 @@
             it.active = keep;
         },
 
-        // Шаг по ряду: фокус в этот ряд, затем на соседнюю карточку — как кнопка пульта.
-        // edge: на краю ряда — переход на соседний ряд
-        step: function (sc, dir, edge) {
+        // Шаг по ряду мышью: фокус в этот ряд (на карточку, которая сейчас активна, или первую),
+        // затем на соседнюю — как кнопка пульта. false — дальше идти некуда (край ряда)
+        step: function (sc, dir) {
             var ln = this.line(sc);
-            if (!ln) return;
-            if (!Lampa.Controller.own(ln.item)) { ln.comp.active = ln.index; ln.item.toggle(); }
+            if (!ln) return false;
             var cards = $(sc).find('.scroll__body').first().children('.card');
-            var at = cards.index(cards.filter('.focus'));
-            if (edge && ((dir > 0 && at >= cards.length - 1) || (dir < 0 && at <= 0))) {
-                ln.comp.emit(dir > 0 ? 'down' : 'up');
-                return;
+            if (!cards.length) return false;
+            var cur = cards.filter('.fd-cur')[0] || cards.filter('.focus')[0];
+            var at = cur ? cards.index(cur) : -1;
+            if (!Lampa.Controller.own(ln.item)) {
+                ln.item.last = cur || cards[0];
+                ln.comp.active = ln.index;
+                ln.item.toggle();
+                // ряд только что получил фокус — первым шагом активируем саму карточку
+                if (at < 0) return true;
             }
+            if ((dir > 0 && at >= cards.length - 1) || (dir < 0 && at <= 0)) return false;
             Lampa.Controller.move(dir > 0 ? 'right' : 'left');
             setTimeout(sc.fdRows, 50);
             setTimeout(sc.fdRows, 600);
+            return true;
         },
 
         scan: function () {
@@ -192,12 +219,8 @@
                 }
             };
 
-            // стрелка — на одну карточку (ширина карточки с промежутком), как колесо: фокус не трогаем
-            var step = function (dir) {
-                var c = $(sc).find('.scroll__body').first().children('.card');
-                var w = c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : (c[0] ? c[0].offsetWidth : 300);
-                self.glide(sc, dir * w, true);
-            };
+            // стрелка — на одну карточку: фокус на соседнюю, как колесо и пульт
+            var step = function (dir) { self.step(sc, dir); };
             prev.on('click', function (e) { e.stopPropagation(); step(-1); });
             next.on('click', function (e) { e.stopPropagation(); step(1); });
 
