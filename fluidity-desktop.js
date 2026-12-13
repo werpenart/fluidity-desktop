@@ -8161,6 +8161,7 @@
                     try { Lampa.Layer.visible(sc); } catch (e) { }
                     try { if (sc.Scroll && sc.Scroll.onAnimateEnd) sc.Scroll.onAnimateEnd(); } catch (e) { }
                     try { if (sc.Scroll && sc.Scroll.onEnd && -st.pos >= max() - 400) sc.Scroll.onEnd(); } catch (e) { }
+                    if (!horiz) self.autoFocus();
                     if (horiz) { self.feed(sc); if (sc.fdRows) sc.fdRows(); }
                     return;
                 }
@@ -8173,6 +8174,39 @@
                 st.raf = frame(tick);
             };
             if (!st.raf) { st.t = Date.now(); st.raf = frame(tick); }
+        },
+
+        // Как на телевизоре: после прокрутки страницы мышью фокус сам встаёт на ряд, который
+        // оказался вверху под шапкой (на его первую карточку), а если вверху слайдер — на слайдер.
+        // Страница при этом не сдвигается
+        autoFocus: function () {
+            try {
+                var act = Lampa.Activity.active();
+                var comp = act && act.component === 'main' && act.activity && act.activity.component;
+                if (!comp || !comp.items || !comp.items.length) return;
+                var hb = $('.fd-head')[0];
+                var top = hb ? hb.getBoundingClientRect().bottom : 0;
+                var h = window.innerHeight;
+                var pick = -1;
+                for (var i = 0; i < comp.items.length; i++) {
+                    var el = comp.items[i].render(true);
+                    if (!el || !el.getBoundingClientRect) continue;
+                    var r = el.getBoundingClientRect();
+                    if (comp.items[i].fdHero) {
+                        // слайдер занимает больше половины экрана — фокус на нём
+                        if (r.bottom - top > (h - top) * 0.5) { pick = i; break; }
+                        continue;
+                    }
+                    if (r.top >= top - 24 && r.top < h * 0.6) { pick = i; break; }
+                }
+                if (pick < 0) return;
+                var it = comp.items[pick];
+                if (Lampa.Controller.own(it) || (it.fdHero && Lampa.Controller.enabled().name === 'fd_hero')) return;
+                comp.fdMouse = Date.now();
+                comp.active = pick;
+                if (!it.fdHero) it.last = null;
+                it.toggle();
+            } catch (e) { }
         },
 
         // Lampa дорисовывает карточки ряда по мере того, как по нему идёт фокус. При прокрутке
