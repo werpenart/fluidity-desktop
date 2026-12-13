@@ -8101,8 +8101,11 @@
                 var view = horiz ? sc.offsetWidth : sc.offsetHeight;
                 return Math.max(0, size - view);
             };
-            if (!st.raf) { st.pos = now(); st.target = st.pos; }
-            st.target = Math.max(-max(), Math.min(0, st.target - delta));
+            if (!st.raf) { st.pos = now(); st.want = st.pos; }
+            // ряд: сначала просим Lampa дорисовать карточки, иначе упрёмся в край нарисованных
+            if (horiz) self.feed(sc, true);
+            st.want = Math.max(-max() - 4000, Math.min(0, st.want - delta));
+            st.target = Math.max(-max(), st.want);
             var set = function (v) {
                 body.style.transition = 'none';
                 body.style.transform = horiz ? 'translate3d(' + Math.round(v) + 'px, 0px, 0px)' : 'translate3d(0px, ' + Math.round(v) + 'px, 0px)';
@@ -8115,6 +8118,7 @@
                 return 1;
             };
             var tick = function () {
+                st.target = Math.max(-max(), Math.min(0, st.want));
                 var d = st.target - st.pos;
                 if (Math.abs(d) < 0.5) {
                     st.pos = st.target;
@@ -8141,15 +8145,15 @@
 
         // Lampa дорисовывает карточки ряда по мере того, как по нему идёт фокус. При прокрутке
         // мышью фокус стоит на месте — просим её дорисовать карточки до видимой части
-        feed: function (sc) {
+        feed: function (sc, force) {
             var ln = this.line(sc);
             if (!ln || !sc.Scroll || !sc.Scroll.onScroll) return;
             var cards = $(sc).find('.scroll__body').first().children('.card');
             var right = sc.getBoundingClientRect().right, vis = 0;
             cards.each(function (i) { if (this.getBoundingClientRect().left < right) vis = i; });
             var it = ln.item, keep = it.active;
-            if (vis + 2 < cards.length) return;
-            try { it.active = Math.max(keep || 0, vis + 1); sc.Scroll.onScroll(); } catch (e) { }
+            if (!force && vis + 2 < cards.length) return;
+            try { it.active = Math.max(keep || 0, vis + (force ? 6 : 1)); sc.Scroll.onScroll(); } catch (e) { }
             it.active = keep;
         },
 
