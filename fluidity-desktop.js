@@ -8349,7 +8349,15 @@
                 row.children('.card.fd-cur').not(card).removeClass('fd-cur');
                 $(card).addClass('fd-cur');
             };
-            $(document).on('hover:focus hover:hover', '.items-line .card', function () { mark(this); });
+            // Lampa ставит фокус классом focus (пульт, колесо, мышь) — следим за классом
+            try {
+                new MutationObserver(function (list) {
+                    for (var i = 0; i < list.length; i++) {
+                        var el = list[i].target;
+                        if (el.classList && el.classList.contains('focus') && el.classList.contains('card') && !el.classList.contains('fd-cur') && el.closest('.items-line')) mark(el);
+                    }
+                }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+            } catch (e) { }
             setInterval(function () {
                 $('.items-line .scroll__body').each(function () {
                     var c = $(this).children('.card');
