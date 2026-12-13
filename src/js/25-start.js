@@ -70,7 +70,7 @@
             Lampa.Player.listener.follow('destroy', function () { setTimeout(syncPlayer, 0); });
         } catch (e) { }
 
-        var parts = [TapGuard, MainScroll, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online, Kino, TrailerMute, Wheel, Rows];
+        var parts = [TapGuard, MainScroll, CardPress, MarkSeen, Autoplay, Favorites, SelectBox, PersonRow, Bg, Header, Notify, TabBar, Drawer, Profiles, Quality, Feed, Cards, Hero, Settings, Search, RelSource, CardActions, TapWatch, Online, Kino, TrailerMute, Wheel, Rows, TV];
 
         parts.forEach(function (part) {
             try { part.init(); }
@@ -84,20 +84,8 @@
     function boot() {
         if (!window.Lampa || !Lampa.Listener) return setTimeout(boot, 200);
 
-        // На компьютере Lampa должна вести себя как на телефоне (обычная прокрутка колесом и полосой
-        // вместо «телевизионной», те же шторки) — на этом построены все модули Fluidity
-        try {
-            if (!realPhone() && !window.fldesk_patched && localStorage.getItem('fldesk_native') !== '1') {
-                window.fldesk_patched = true;
-                var scr = Lampa.Platform.screen;
-                Lampa.Platform.screen = function (need) {
-                    if (need === 'tv') return false;
-                    if (need === 'mobile') return true;
-                    return scr.apply(this, arguments);
-                };
-                $('body').addClass('true--mobile touch-device');
-            }
-        } catch (e) { }
+        // Lampa остаётся в своём обычном режиме (телевизор/компьютер): фокус ведёт пульт,
+        // мышь и колесо — как в самой Lampa. Подстройки под пульт — в модуле TV
 
         try {
             if (isMobile()) {

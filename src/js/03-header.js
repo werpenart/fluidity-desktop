@@ -13,37 +13,37 @@
                 '<div class="mobui-head fd-head">' +
                     '<div class="mobui-head__leading">' +
                         '<div class="fd-pill fd-head__nav">' +
-                            '<div class="fd-hbtn mobui-head__menu">' + icon('fd-menu') + '</div>' +
+                            '<div class="selector fd-hbtn mobui-head__menu">' + icon('fd-menu') + '</div>' +
                             '<i class="fd-pill__div"></i>' +
-                            '<div class="fd-hbtn fd-hbtn--text fd-head__back">' + icon('fd-back') + '<span>' + esc(t('back')) + '</span></div>' +
+                            '<div class="selector fd-hbtn fd-hbtn--text fd-head__back">' + icon('fd-back') + '<span>' + esc(t('back')) + '</span></div>' +
                         '</div>' +
                         '<div class="mobui-head__titles"><div class="mobui-head__title"></div><div class="mobui-head__sub"></div></div>' +
                     '</div>' +
                     '<div class="fd-pill mobui-head__actions">' +
-                        '<div class="fd-hbtn fd-head__search">' + icon('fd-search') + '</div>' +
-                        '<div class="fd-hbtn mobui-head__bell">' + icon('fd-bell') + '</div>' +
-                        '<div class="fd-hbtn fd-head__settings">' + icon('fd-bolt') + '</div>' +
-                        '<div class="fd-hbtn fd-head__full">' + icon('fd-maximize') + '</div>' +
-                        '<div class="mobui-avatar mobui-head__avatar"></div>' +
+                        '<div class="selector fd-hbtn fd-head__search">' + icon('fd-search') + '</div>' +
+                        '<div class="selector fd-hbtn mobui-head__bell">' + icon('fd-bell') + '</div>' +
+                        '<div class="selector fd-hbtn fd-head__settings">' + icon('fd-bolt') + '</div>' +
+                        '<div class="selector fd-hbtn fd-head__full">' + icon('fd-maximize') + '</div>' +
+                        '<div class="selector mobui-avatar mobui-head__avatar"></div>' +
                     '</div>' +
                 '</div>'
             );
 
             $('.head').append(this.el);
 
-            onTap(this.el.find('.mobui-head__menu'), function () { Drawer.open(); });
-            onTap(this.el.find('.fd-head__back'), function () { Lampa.Controller.back(); });
-            onTap(this.el.find('.fd-head__search'), function () { TabBar.go('search'); });
-            onTap(this.el.find('.mobui-head__bell'), function () { Notify.open(); });
-            onTap(this.el.find('.fd-head__settings'), function () { TabBar.go('settings'); });
-            onTap(this.el.find('.fd-head__full'), function () {
+            this.el.find('.mobui-head__menu').on('hover:enter', function () { Drawer.open(); });
+            this.el.find('.fd-head__back').on('hover:enter', function () { Lampa.Controller.back(); });
+            this.el.find('.fd-head__search').on('hover:enter', function () { TabBar.go('search'); });
+            this.el.find('.mobui-head__bell').on('hover:enter', function () { Notify.open(); });
+            this.el.find('.fd-head__settings').on('hover:enter', function () { TabBar.go('settings'); });
+            this.el.find('.fd-head__full').on('hover:enter', function () {
                 var d = document, el = d.documentElement;
                 try {
                     if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
                     else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
                 } catch (e) { }
             });
-            onTap(this.el.find('.mobui-head__avatar'), function () {
+            this.el.find('.mobui-head__avatar').on('hover:enter', function () {
                 var p = $('.head .open--profile');
                 if (p.length) p.trigger('hover:enter');
                 else Lampa.Controller.toggle('settings');
