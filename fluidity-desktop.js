@@ -8121,6 +8121,7 @@
                 }
                 st.pos += d * 0.16;
                 set(st.pos);
+                if (Date.now() - (st.vis || 0) > 120) { st.vis = Date.now(); try { Lampa.Layer.visible(sc); } catch (e) { } }
                 st.raf = requestAnimationFrame(tick);
             };
             if (!st.raf) st.raf = requestAnimationFrame(tick);
