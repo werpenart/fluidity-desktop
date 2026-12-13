@@ -302,7 +302,8 @@ body.mobui .mobui-hero--wait .mobui-hero__pager { display: none; }
 /* ---------- Ряды ---------- */
 
 /* Ряды лежат поверх кадра слайдера */
-body.mobui .activity__body .items-line { position: relative; z-index: 1; padding-bottom: dk(64px); }
+/* 64px между рядами: 48 + 16 нижнего поля ряда карточек */
+body.mobui .activity__body .items-line { position: relative; z-index: 1; padding-bottom: dk(48px); }
 
 body.mobui .items-line__head {
     padding: 0 var(--fd-pad);
