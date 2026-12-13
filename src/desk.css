@@ -557,6 +557,7 @@ body.mobui .scroll > .scroll__content > .scroll__body:not(.notransition) {
 .fd-btn.focus svg [fill="white"] { fill: #292929; }
 .fd-btn--white.focus { box-shadow: 0 0 0 dk(4px) rgba(255, 255, 255, 0.32); }
 
-/* Главная: прокрутка от верха экрана, ряды начинаются под шапкой, слайдер — под ней */
-body.mobui:has(.activity--active .mobui-hero) .activity--active .activity__body > div > .scroll > .scroll__content { padding-top: var(--mu-head) !important; }
-body.mobui .mobui-hero { margin-top: calc(-1 * var(--mu-head)) !important; }
+/* Главная: прокрутка от верха экрана, слайдер — под шапкой с самого верха (отступ строк
+   под шапку при прокрутке пультом — в TV.wrapScroll) */
+body.mobui:has(.activity--active .mobui-hero) .activity--active .activity__body > div > .scroll > .scroll__content { padding-top: 0 !important; }
+body.mobui .mobui-hero { margin-top: 0 !important; }

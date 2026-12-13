@@ -151,6 +151,17 @@
                         var h = sc.render(true).offsetHeight;
                         if (bottom <= h) return orig.call(sc, hero[0]);
                     }
+                    // Остальные строки Lampa ставит к самому верху — под шапку; сдвигаем на её высоту
+                    if (el && !tocenter && el.getBoundingClientRect) {
+                        var hb = $('.fd-head')[0];
+                        var hh = hb ? hb.getBoundingClientRect().bottom : 0;
+                        var proxy = {
+                            getBoundingClientRect: function () { var r = el.getBoundingClientRect(); return { top: r.top - hh, left: r.left, bottom: r.bottom - hh, right: r.right, width: r.width, height: r.height }; },
+                            offsetHeight: el.offsetHeight,
+                            offsetWidth: el.offsetWidth
+                        };
+                        return orig.call(sc, proxy);
+                    }
                 } catch (e) { }
                 return orig.call(sc, elem, tocenter);
             };
