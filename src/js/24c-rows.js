@@ -85,6 +85,7 @@
                 var d = st.target - st.pos;
                 if (Math.abs(d) < 0.5) {
                     st.pos = st.target;
+                    st.want = st.target;
                     set(st.pos);
                     st.raf = 0;
                     body.style.transition = '';
