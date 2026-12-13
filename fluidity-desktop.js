@@ -8105,6 +8105,8 @@
 
             sc.addEventListener('scroll', upd, { passive: true });
 
+            var target = null, raf = 0;
+
             // --- Карточка в фокусе: в каждом ряду одна увеличена (сначала первая), как в Lampa.
             // Наведение мышью переводит фокус на карточку, он остаётся на ней и после ухода мыши
             var cards = function () { return $(sc).find('.scroll__body').first().children('.card'); };
@@ -8118,12 +8120,19 @@
             };
             sc.fdFocus = function () { if (!cards().filter('.fd-cur').length) setCur(0); };
             sc.fdFocus();
-            $(sc).on('mouseenter', '.card', function () { if (!sc.classList.contains('fd-dragging')) setCur(cards().index(this)); });
+            // Только настоящее движение мыши: когда ряд едет от колеса, карточки сами «наезжают»
+            // под неподвижный курсор — это не наведение, фокус не перескакивает
+            var wheelAt = 0;
+            $(sc).on('mousemove', '.card', function (e) {
+                var oe = e.originalEvent || e;
+                if (!(oe.movementX || oe.movementY)) return;
+                if (sc.classList.contains('fd-dragging') || target !== null || Date.now() - wheelAt < 300) return;
+                if (!this.classList.contains('fd-cur')) setCur(cards().index(this));
+            });
 
             // --- Колесо мыши над рядом листает его по одной карточке: фокус переходит на
             // соседнюю, ряд плавно доезжает так, чтобы она стояла у левого края (как в Lampa).
             // На первой карточке колесо вверх и на последней вниз листают уже страницу
-            var target = null, raf = 0;
             var glide = function () {
                 raf = 0;
                 if (target === null) return;
@@ -8150,6 +8159,7 @@
                 if ((dir < 0 && i <= 0) || (dir > 0 && i >= n - 1)) { acc = 0; return; }
                 e.preventDefault();
                 e.stopPropagation();
+                wheelAt = Date.now();
                 // Один щелчок колеса — одна карточка; тачпад и «свободное» колесо копят движение
                 var now = Date.now();
                 if (now - last > 250 || (acc && (acc > 0) !== (dy > 0))) acc = 0;
