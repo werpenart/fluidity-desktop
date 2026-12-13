@@ -18,12 +18,6 @@
             setInterval(function () { self.sync(); }, 300);
         },
 
-        main: function () {
-            var a = Lampa.Activity.active();
-            if (!a || a.component !== 'main' || !a.activity) return null;
-            return a.activity.component || null;
-        },
-
         // --- Строка «слайдер» для пульта
         heroItem: function (comp, hero) {
             var self = this;
@@ -88,8 +82,6 @@
             } catch (e) { }
         },
 
-        // Порядок строк для пульта = порядок на экране: слайдер, «Продолжить просмотр», ряды.
-        // Скрытый ряд-источник слайдера — пропускаем
         // Пульт: при переходе в ряд вверх/вниз фокус — на его первую карточку (ряд едет в начало).
         // После возврата со страницы фильма фокус остаётся там, где был
         firstCard: function (comp) {
@@ -111,8 +103,10 @@
             });
         },
 
+        // Порядок строк для пульта = порядок на экране: слайдер, «Продолжить просмотр», ряды.
+        // Скрытый ряд-источник слайдера — пропускаем
         sync: function () {
-            var comp = this.main();
+            var comp = mainComp();
             if (!comp || !comp.items || !comp.scroll) return;
             var hero = $(comp.scroll.render(true)).find('.mobui-hero:not(.mobui-hero--wait)').first();
             var items = comp.items;

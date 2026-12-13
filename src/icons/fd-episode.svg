@@ -1,6 +1,0 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="episode-icon">
-<path id="icon-shape" d="M3.41496 7.52576L1.25 10L3.41496 12.4742C6.90105 16.4583 13.0989 16.4583 16.585 12.4742L18.75 10L16.585 7.52576C13.0989 3.54165 6.90106 3.54165 3.41496 7.52576Z" fill="white" stroke-width="1.875" stroke-linejoin="round" stroke="white"/>
-<circle id="icon-dot" cx="10" cy="10" r="2.5" fill="#120605"/>
-</g>
-</svg>

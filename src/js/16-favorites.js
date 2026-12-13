@@ -131,7 +131,6 @@
                 cards.push(c);
                 var el = c.render(true);
                 // На телефоне Lampa сама нажатие в hover:enter не превращает — слушаем клик
-                // (долгое нажатие с меню Lampa работает через CardPress)
                 el.addEventListener('click', function () { open(); });
                 return el;
             } catch (e) { return null; }
@@ -176,109 +175,6 @@
             Lampa.Component.add('bookmarks', FavPage);
             Lampa.Component.add('mobui_favorites', FavPage);
 
-        }
-    };
-
-    var CardPress = {
-        init: function () {
-            var timer, card = null, sx = 0, sy = 0;
-            var opt = { capture: true, passive: true };
-
-            var release = function () {
-                clearTimeout(timer);
-                if (card) card.classList.remove('mobui-press');
-                card = null;
-            };
-
-            // Серии онлайна: своё долгое нажатие. Lampa отменяет его на любом touchmove,
-            // а iOS шлёт их даже от дрожания пальца — меню открывалось через раз
-            var lp = null, lpEl = null, eatClick = 0;
-            var lpClear = function () { clearTimeout(lp); lp = null; lpEl = null; };
-            window.addEventListener('click', function (e) {
-                if (Date.now() - eatClick > 800) return;
-                e.preventDefault();
-                e.stopPropagation();
-                e.stopImmediatePropagation();
-            }, true);
-
-            document.addEventListener('touchstart', function (e) {
-                lpClear();
-                var ep = e.target && e.target.closest && e.target.closest('.online-prestige.mobui-ep.selector');
-                if (ep) {
-                    lpEl = ep;
-                    lp = setTimeout(function () {
-                        if (!lpEl) return;
-                        var el = lpEl;
-                        lpClear();
-                        el.long_time = Date.now() + 2000; // родной таймер Lampa не сработает повторно
-                        eatClick = Date.now();
-                        var ev = document.createEvent('Event');
-                        ev.initEvent('hover:long', false, true);
-                        el.dispatchEvent(ev);
-                    }, 550);
-                }
-                release();
-                var t = e.target && e.target.closest && e.target.closest('.card, .mobui-ep');
-                var p = e.touches && e.touches[0];
-                if (!t || !p) return;
-                sx = p.clientX; sy = p.clientY;
-                timer = setTimeout(function () { card = t; t.classList.add('mobui-press'); }, 200);
-            }, opt);
-
-            document.addEventListener('touchmove', function (e) {
-                var p = e.touches && e.touches[0];
-                if (p && (Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10)) { release(); lpClear(); }
-            }, opt);
-
-            document.addEventListener('touchend', function () { release(); lpClear(); }, opt);
-            document.addEventListener('touchcancel', function () { release(); lpClear(); }, opt);
-        }
-    };
-
-    // Защита от ложных нажатий при прокрутке. iOS отдаёт click, если палец почти
-    // не сдвинулся, а также когда касанием останавливают инерцию прокрутки — и карточка
-    // открывается сама. Гасим такой click до того, как его увидит Lampa:
-    //  - палец за касание сдвинулся больше чем на 10px;
-    //  - касание пришлось на прокрутку, которая ещё идёт (инерция), или сразу после свайпа
-    var TapGuard = {
-        init: function () {
-            var sx = 0, sy = 0, moved = false, block = false;
-            var lastScroll = 0, lastSwipe = 0, touchEnd = 0;
-            var opt = { capture: true, passive: true };
-
-            document.addEventListener('scroll', function () { lastScroll = Date.now(); }, opt);
-
-            document.addEventListener('touchstart', function (e) {
-                var p = e.touches && e.touches[0];
-                if (!p) return;
-                var now = Date.now();
-                sx = p.clientX; sy = p.clientY; moved = false;
-                block = now - lastScroll < 120 || now - lastSwipe < 300;
-            }, opt);
-
-            document.addEventListener('touchmove', function (e) {
-                var p = e.touches && e.touches[0];
-                if (!p || moved) return;
-                if (Math.abs(p.clientX - sx) > 10 || Math.abs(p.clientY - sy) > 10) moved = true;
-            }, opt);
-
-            document.addEventListener('touchend', function () {
-                touchEnd = Date.now();
-                if (moved) { block = true; lastSwipe = touchEnd; }
-            }, opt);
-
-            window.addEventListener('click', function (e) {
-                if (!block || Date.now() - touchEnd > 700) return;
-                // Поля ввода не трогаем: им нужен фокус
-                if (e.target && e.target.closest && e.target.closest('input, textarea')) return;
-                // Таб-бар и шапка не прокручиваются вместе со страницей, а «прокрутку» перед нажатием
-                // часто делает сам плагин (держит страницу на месте) — их нажатие не глушим,
-                // иначе таб срабатывал не с первого раза. Свайп по ним самим — по-прежнему не нажатие
-                if (!moved && e.target && e.target.closest && e.target.closest('.mobui-tabbar, .mobui-head')) return;
-                e.preventDefault();
-                e.stopPropagation();
-                e.stopImmediatePropagation();
-            }, true);
         }
     };
 

@@ -21,6 +21,13 @@
         return ICONS[name] || '';
     }
 
+    // Компонент открытой главной Lampa (строки items, active, scroll) или null
+    function mainComp() {
+        var a = Lampa.Activity.active();
+        if (!a || a.component !== 'main' || !a.activity) return null;
+        return a.activity.component || null;
+    }
+
     function esc(str) {
         return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];

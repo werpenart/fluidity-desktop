@@ -61,8 +61,6 @@
             this.updateBell();
 
             setInterval(function () { self.updateBell(); }, 10000);
-            window.addEventListener('resize', function () { self.fitTitle(); });
-            setTimeout(function () { self.fitTitle(); }, 300);
         },
         // Подзаголовок под названием раздела — на странице онлайна там название фильма
         setSub: function (text) {
@@ -72,10 +70,7 @@
         setTitle: function (text) {
             text = (text || '').split(' - ')[0].trim();
             this.el.find('.mobui-head__title').text(text);
-            this.fitTitle();
         },
-        // На компьютере название раздела всегда одного размера (по макету)
-        fitTitle: function () { },
         profileName: function () {
             var custom = Lampa.Storage.get('mobui_profile_name', '');
             if (custom) return custom;
@@ -99,8 +94,8 @@
             try { count = Feed.unread(); } catch (e) { }
             var bell = this.el.find('.mobui-head__bell').toggleClass('has-new', count > 0);
 
-            // Вырез под точку: iOS не перерисовывает маску, если просто спрятать круг в ней,
-            // и колокольчик оставался «надкушенным». Поэтому маску снимаем с иконки целиком
+            // Вырез под точку: маску снимаем с иконки целиком, а не прячем круг в ней —
+            // иначе браузер может не перерисовать маску и колокольчик остаётся «надкушенным»
             var g = bell.find('[mask], [data-mask]');
             g.each(function () {
                 if (!this.getAttribute('data-mask')) this.setAttribute('data-mask', this.getAttribute('mask'));

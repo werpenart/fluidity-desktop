@@ -2,21 +2,18 @@
     /* Фон                                                                 */
     /* ------------------------------------------------------------------ */
 
-    // Размытый фон рисуем через маленький canvas, а не CSS blur: в iOS размытие
-    // обрезается по краю окна и края уходят в тень — сверху это выглядело как
-    // тёмный градиент под статус-баром. Уменьшенная картинка, растянутая обратно,
-    // даёт то же размытие, но цвет доходит до самого края
+    // Фон страницы — сплошной глубокий цвет по текущей картинке (слайд главной, постер фильма),
+    // сверху лёгкое затемнение и зерно
     var Bg = {
         el: null,
         src: '',
         image: null,
         init: function () {
             var self = this;
-            // Два слоя: новый меш рисуется в скрытом и плавно проявляется поверх старого
-            this.el = $('<div class="mobui-bg"><canvas class="mobui-bg__img"></canvas><canvas class="mobui-bg__img"></canvas><div class="mobui-bg__overlay"></div></div>');
+            this.el = $('<div class="mobui-bg"><div class="mobui-bg__overlay"></div></div>');
             $('body').prepend(this.el);
 
-            // Лёгкое зерно поверх, как «Noise» в генераторе меш-градиентов: убирает полосы
+            // Лёгкое зерно поверх заливки
             try {
                 var nz = document.createElement('canvas');
                 nz.width = nz.height = 96;
@@ -120,9 +117,6 @@
             };
             load(true);
         },
-        // Фон как в макете: первый экран — меш-градиент из трёх цветов картинки,
-        // ниже — один цвет по картинке. Поверх — тёмный слой 64%.
-        // Меш едет вверх вместе с прокруткой страницы
         draw: function () {
             var img = this.image;
             if (!img || !this.el) return;
@@ -131,7 +125,6 @@
             // цвета кадра, яркость как у #270918 из макета, сверху затемнение 24%
             var pal0 = this.palette(img);
             var rgb = pal0 ? this.deep(pal0.raw) : [39, 9, 24];
-            this.el.find('.mobui-bg__img').removeClass('ready');
             this.el.css('background-color', 'rgb(' + rgb.join(',') + ')');
             this.color = 'rgb(' + rgb.map(function (v) { return Math.round(v * 0.76); }).join(',') + ')';
             this.paint();
@@ -152,53 +145,8 @@
             return q.map(function (t) { return Math.round((t + m) * 255); });
         },
 
-        drawMesh: function () {
-            var img = this.image;
-            if (!img || !this.el) return;
-
-            var layers = this.el.find('.mobui-bg__img');
-            var canvas = layers.filter(':not(.ready)')[0] || layers[0];
-            var old = layers.not(canvas);
-            var w = window.innerWidth;
-            var h = window.innerHeight;
-            var pal = this.palette(img);
-
-            canvas.width = Math.round(w / 2);
-            canvas.height = Math.round(h / 2);
-            var c = canvas.getContext('2d');
-            var W = canvas.width, H = canvas.height;
-
-            if (pal) {
-                this.mesh(c, W, H, pal);
-                this.el.css('background-color', 'rgb(' + pal.base.join(',') + ')');
-            }
-            else {
-                // Картинку не дали прочитать (нет CORS) — размытая картинка, как раньше
-                var iw = img.naturalWidth, ih = img.naturalHeight;
-                if (!iw || !ih) return;
-                var small = document.createElement('canvas');
-                small.width = Math.max(4, Math.round(w / 32));
-                small.height = Math.max(4, Math.round(h / 32));
-                var scale = Math.max(w / iw, h / ih);
-                var sw = w / scale, sh = h / scale;
-                try {
-                    small.getContext('2d').drawImage(img, (iw - sw) / 2, 0, sw, sh, 0, 0, small.width, small.height);
-                    c.imageSmoothingEnabled = true;
-                    c.drawImage(small, 0, 0, W, H);
-                } catch (e) { }
-            }
-
-            old.removeClass('ready');
-            $(canvas).addClass('ready');
-            this.scrollFollow();
-
-            this.tint(pal ? pal.top : null);
-        },
-
-        // Палитра как у генераторов меш-градиентов: k-средних по уменьшенной обложке.
-        // Самый большой кластер (то, чего в обложке больше всего) — сверху, два других
-        // заметных цвета — внизу слева (светлее) и справа. Основа ниже первого экрана —
-        // главный цвет, сильно затемнённый
+        // Главный цвет картинки: k-средних по уменьшенной копии, самый весомый кластер
+        // (почти чёрное и почти белое без цвета — с меньшим весом). { raw: [r, g, b] }
         palette: function (img) {
             try {
                 var cw = 32, ch = 48;
@@ -249,132 +197,19 @@
                 });
                 cl.sort(function (a, b) { return b.w - a.w; });
 
-                var top = cl[0].c;
-                var rest = [];
-                for (var j = 1; j < cl.length && rest.length < 2; j++) {
-                    if (dist(cl[j].c, top) > 1500 && rest.every(function (r) { return dist(r, cl[j].c) > 1500; })) rest.push(cl[j].c);
-                }
-                while (rest.length < 2) rest.push(cl[Math.min(rest.length + 1, cl.length - 1)].c);
-                rest.sort(function (a, b) { return lum(b) - lum(a); });
-
-                // Как в генераторах — чуть сочнее исходника: больше насыщенности и яркости
-                var vivid = function (c) {
-                    var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
-                    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx, sv = mx ? (mx - mn) / mx : 0;
-                    var h = 0, dd = mx - mn;
-                    if (dd) h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
-                    h = (h * 60 + 360) % 360;
-                    sv = Math.min(1, sv * 1.35 + 0.05);
-                    v = Math.min(1, Math.max(v * 1.15, 0.42));
-                    var C = v * sv, X = C * (1 - Math.abs((h / 60) % 2 - 1)), m = v - C, q;
-                    q = h < 60 ? [C, X, 0] : h < 120 ? [X, C, 0] : h < 180 ? [0, C, X] : h < 240 ? [0, X, C] : h < 300 ? [X, 0, C] : [C, 0, X];
-                    return q.map(function (t) { return Math.round((t + m) * 255); });
-                };
-
-                return {
-                    raw: top,
-                    top: vivid(top),
-                    left: vivid(rest[0]),
-                    right: vivid(rest[1]),
-                    base: top.map(function (v) { return Math.round(v * 0.32); })
-                };
+                return { raw: cl[0].c };
             } catch (e) { return null; }
-        },
-
-        // Мягкий меш: цвет в каждой точке — смесь трёх цветов с весами по расстоянию
-        // (как «Soft Bézier»). Считаем на маленькой сетке и растягиваем со сглаживанием
-        mesh: function (c, W, H, pal) {
-            var gw = 24, gh = Math.max(24, Math.round(24 * H / W));
-            var grid = document.createElement('canvas');
-            grid.width = gw; grid.height = gh;
-            var gx = grid.getContext('2d');
-            var img = gx.createImageData(gw, gh);
-            var asp = H / W;
-
-            // Два ярких цвета — в верхних углах, главный цвет обложки — ниже, и он же
-            // плавно темнеет в основу: шва между первым экраном и заливкой нет
-            var pts = [
-                { x: -0.1, y: 0.02 * asp, c: pal.left, k: 1 },
-                { x: 1.1, y: -0.02 * asp, c: pal.right, k: 1 },
-                { x: 0.5, y: 0.85 * asp, c: pal.top, k: 1.8 }
-            ];
-
-            for (var y = 0; y < gh; y++) {
-                for (var x = 0; x < gw; x++) {
-                    var u = x / (gw - 1), v = y / (gh - 1) * asp;
-                    var r = 0, g = 0, b = 0, ws = 0;
-                    for (var i = 0; i < 3; i++) {
-                        var dx = u - pts[i].x, dy = v - pts[i].y;
-                        var w = pts[i].k / Math.pow(dx * dx + dy * dy + 0.02, 1.25);
-                        r += pts[i].c[0] * w; g += pts[i].c[1] * w; b += pts[i].c[2] * w; ws += w;
-                    }
-                    var o = (y * gw + x) * 4;
-                    img.data[o] = r / ws; img.data[o + 1] = g / ws; img.data[o + 2] = b / ws; img.data[o + 3] = 255;
-                }
-            }
-            gx.putImageData(img, 0, 0);
-
-            c.imageSmoothingEnabled = true;
-            try { c.imageSmoothingQuality = 'high'; } catch (e) { }
-            c.drawImage(grid, 0, 0, W, H);
-
-            // Низ первого экрана плавно уходит в основу, ниже — ровная заливка
-            var base = 'rgba(' + pal.base.join(',') + ',';
-            var fade = c.createLinearGradient(0, H * 0.45, 0, H);
-            fade.addColorStop(0, base + '0)');
-            fade.addColorStop(1, base + '1)');
-            c.fillStyle = fade;
-            c.fillRect(0, 0, W, H);
-        },
-
-        // Меш занимает первый экран и уезжает вместе со страницей
-        scrollFollow: function () {
-            var self = this;
-            if (this.following) return;
-            this.following = true;
-
-            var canvas = this.el.find('.mobui-bg__img');
-            var raf = 0;
-            var update = function () {
-                raf = 0;
-                var act = Lampa.Activity.active();
-                var top = 0;
-                try {
-                    var box = act && act.activity && $(act.activity.render()).find('.scroll--over, .scroll').first()[0];
-                    if (box) top = box.scrollTop || 0;
-                    if (!top && box) {
-                        var content = box.querySelector('.scroll__content, .scroll__body');
-                        var m = content && /translate3?d?\(\s*[-\d.]+px\s*,\s*(-?[\d.]+)px/.exec(content.style.transform || '');
-                        if (m) top = -parseFloat(m[1]);
-                    }
-                } catch (e) { }
-                canvas.css('transform', 'translate3d(0,' + (-Math.max(0, top)) + 'px,0)');
-            };
-
-            document.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(update); }, { capture: true, passive: true });
-            Lampa.Listener.follow('activity', function (e) { if (e.type === 'start') setTimeout(update, 50); });
-            setInterval(function () { if (!raf) raf = requestAnimationFrame(update); }, 500);
-        },
-
-        // iOS рисует под статус-баром градиент цветом фона страницы (html/body), поверх
-        // шапки. Красим фон страницы в цвет верха фона (с учётом затемнения 64%)
-        tint: function (col) {
-            var color = StatusBar.color;
-            if (col) color = 'rgb(' + Math.round(col[0] * 0.36) + ',' + Math.round(col[1] * 0.36) + ',' + Math.round(col[2] * 0.36) + ')';
-            this.color = color;
-            this.paint();
         },
 
         paint: function () {
             if (!this.color) return;
-            // Пока открыт плеер — чёрный: iOS заливает этим цветом поля по бокам видео на повёрнутом экране
+            // Пока открыт плеер — чёрный (поля по бокам видео)
             var c = document.documentElement.classList.contains('mobui-player-black') ? '#000' : Bg.color;
             [document.documentElement, document.body].forEach(function (el) {
                 if (el) el.style.setProperty('background-color', c, 'important');
             });
 
-            // Непрозрачный статус-бар iOS красит цветом theme-color — ставим тот же цвет,
-            // что у фона под шапкой, чтобы статус-бар и шапка были одной полосой
+            // theme-color — тот же цвет
             if (StatusBar.lockTheme) StatusBar.lockTheme();
         }
     };

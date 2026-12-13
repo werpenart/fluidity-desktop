@@ -1,5 +1,5 @@
     /* ------------------------------------------------------------------ */
-    /* Ряды: стрелки для мыши (макет, Frame 176/188)                       */
+    /* Ряды: колесо мыши и стрелки (макет, Frame 176/188)                  */
     /* ------------------------------------------------------------------ */
 
     // Ряд листает сама Lampa (пульт, наведение мышью). Для мыши добавляем колесо по карточке
@@ -22,12 +22,9 @@
         // Колесо не уводит в шапку и меню: со слайдера вверх ничего не происходит
         wheel: function () {
             var self = this;
+            // колесо над открытой главной → её компонент
             var compOf = function (t) {
-                var a = t && t.closest ? t.closest('.activity--active') : null;
-                if (!a) return null;
-                var act = Lampa.Activity.active();
-                if (!act || act.component !== 'main' || !act.activity) return null;
-                return act.activity.component || null;
+                return t && t.closest && t.closest('.activity--active') ? mainComp() : null;
             };
             // Lampa ловит колесо старым событием mousewheel — на главной обрабатываем сами
             document.addEventListener('mousewheel', function (e) {
@@ -112,106 +109,6 @@
             setTimeout(fix, 1400);
         },
 
-        // Плавная прокрутка Lampa-прокрутки (она двигает содержимое сдвигом transform).
-        // Цель копится от каждого щелчка, движение догоняет её с мягким торможением
-        glide: function (sc, delta, horiz) {
-            var self = this;
-            var body = sc.querySelector('.scroll__body');
-            if (!body) return;
-            var st = sc.fdGlide || (sc.fdGlide = { pos: 0, target: 0, raf: 0 });
-            // текущий сдвиг — из стиля, который ставят и Lampa, и мы
-            var now = function () {
-                var m = (body.style.transform || body.style.webkitTransform || '').match(/translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/);
-                if (m) return parseFloat(horiz ? m[1] : m[2]);
-                var t = getComputedStyle(body).transform;
-                if (!t || t === 'none') return 0;
-                var mm = new DOMMatrix(t);
-                return horiz ? mm.m41 : mm.m42;
-            };
-            var max = function () {
-                var size = horiz ? body.scrollWidth : body.scrollHeight;
-                var view = horiz ? sc.offsetWidth : sc.offsetHeight;
-                return Math.max(0, size - view);
-            };
-            if (!st.raf) { st.pos = now(); st.want = st.pos; }
-            // ряд: сначала просим Lampa дорисовать карточки, иначе упрёмся в край нарисованных
-            if (horiz) self.feed(sc, true);
-            st.want = Math.max(-max() - 4000, Math.min(0, st.want - delta));
-            st.target = Math.max(-max(), st.want);
-            var set = function (v) {
-                body.style.transition = 'none';
-                body.style.transform = horiz ? 'translate3d(' + Math.round(v) + 'px, 0px, 0px)' : 'translate3d(0px, ' + Math.round(v) + 'px, 0px)';
-            };
-            // кадр анимации; если браузер кадры не даёт (свёрнутая вкладка, слабый ТВ) — по таймеру
-            var frame = function (fn) {
-                var done = false;
-                var id = requestAnimationFrame(function () { if (!done) { done = true; fn(); } });
-                setTimeout(function () { if (!done) { done = true; cancelAnimationFrame(id); fn(); } }, 34);
-                return 1;
-            };
-            var tick = function () {
-                st.target = Math.max(-max(), Math.min(0, st.want));
-                var d = st.target - st.pos;
-                if (Math.abs(d) < 0.5) {
-                    st.pos = st.target;
-                    st.want = st.target;
-                    set(st.pos);
-                    st.raf = 0;
-                    body.style.transition = '';
-                    // показать карточки, которые Lampa рисует по мере прокрутки, и догрузить ряды
-                    try { Lampa.Layer.visible(sc); } catch (e) { }
-                    try { if (sc.Scroll && sc.Scroll.onAnimateEnd) sc.Scroll.onAnimateEnd(); } catch (e) { }
-                    try { if (sc.Scroll && sc.Scroll.onEnd && -st.pos >= max() - 400) sc.Scroll.onEnd(); } catch (e) { }
-                    if (horiz) { self.feed(sc); if (sc.fdRows) sc.fdRows(); }
-                    return;
-                }
-                // по времени, а не по кадрам: при редких кадрах движение не замедляется
-                var t = Date.now(), dt = Math.min(100, t - (st.t || t));
-                st.t = t;
-                st.pos += d * (1 - Math.exp(-(dt || 16) / 90));
-                set(st.pos);
-                if (Date.now() - (st.vis || 0) > 120) { st.vis = Date.now(); try { Lampa.Layer.visible(sc); } catch (e) { } if (horiz) self.feed(sc); }
-                st.raf = frame(tick);
-            };
-            if (!st.raf) { st.t = Date.now(); st.raf = frame(tick); }
-        },
-
-        // Как на телевизоре: после прокрутки страницы мышью фокус сам встаёт на ряд, который
-        // оказался вверху под шапкой (на его первую карточку), а если вверху слайдер — на слайдер.
-        // Страница при этом не сдвигается
-        autoFocus: function () {
-            try {
-                var act = Lampa.Activity.active();
-                var comp = act && act.component === 'main' && act.activity && act.activity.component;
-                if (!comp || !comp.items || !comp.items.length) return;
-                var hb = $('.fd-head')[0];
-                var top = hb ? hb.getBoundingClientRect().bottom : 0;
-                var h = window.innerHeight;
-                var pick = -1;
-                for (var i = 0; i < comp.items.length; i++) {
-                    var el = comp.items[i].render(true);
-                    if (!el || !el.getBoundingClientRect) continue;
-                    var r = el.getBoundingClientRect();
-                    if (comp.items[i].fdHero) {
-                        // слайдер занимает больше половины экрана — фокус на нём
-                        if (r.bottom - top > (h - top) * 0.5) { pick = i; break; }
-                        continue;
-                    }
-                    // ряд, у которого карточки целиком под шапкой и начинаются в верхней части экрана
-                    var v = el.querySelector('.card__view') || el;
-                    var vr = v.getBoundingClientRect();
-                    if (vr.top >= top - 10 && vr.top < h * 0.6) { pick = i; break; }
-                }
-                if (pick < 0) return;
-                var it = comp.items[pick];
-                if (Lampa.Controller.own(it) || (it.fdHero && Lampa.Controller.enabled().name === 'fd_hero')) return;
-                comp.fdMouse = Date.now();
-                comp.active = pick;
-                if (!it.fdHero) it.last = null;
-                it.toggle();
-            } catch (e) { }
-        },
-
         // Lampa дорисовывает карточки ряда по мере того, как по нему идёт фокус. При прокрутке
         // мышью фокус стоит на месте — просим её дорисовать карточки до видимой части
         feed: function (sc, force) {
@@ -265,7 +162,7 @@
         // Строка главной (Lampa), в которой лежит этот ряд
         line: function (sc) {
             try {
-                var a = Lampa.Activity.active(), comp = a && a.activity && a.activity.component;
+                var comp = mainComp();
                 if (!comp || !comp.items) return null;
                 for (var i = 0; i < comp.items.length; i++) {
                     var el = comp.items[i].render(true);
