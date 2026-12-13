@@ -548,11 +548,13 @@ body.mobui .scroll > .scroll__content > .scroll__body:not(.notransition) {
 /* Кнопки шапки и слайдера в фокусе (пульт или мышь) — белые, иконка и текст тёмные */
 .fd-hbtn.focus,
 .fd-hbtn.hover { background: #fff; color: #292929; }
+.fd-hbtn.focus svg [stroke="white"], .fd-hbtn.hover svg [stroke="white"] { stroke: #292929; }
+.fd-hbtn.focus svg [fill="white"], .fd-hbtn.hover svg [fill="white"] { fill: #292929; }
 .fd-head .mobui-head__avatar.focus { box-shadow: 0 0 0 dk(4px) #fff; }
 
 .fd-btn.focus { background: #fff; border-color: #fff; color: #292929; transform: scale(1.06); }
-.fd-btn.focus svg path[stroke] { stroke: #292929; }
-.fd-btn.focus svg path[fill]:not([fill="none"]) { fill: #292929; }
+.fd-btn.focus svg [stroke="white"] { stroke: #292929; }
+.fd-btn.focus svg [fill="white"] { fill: #292929; }
 .fd-btn--white.focus { box-shadow: 0 0 0 dk(4px) rgba(255, 255, 255, 0.32); }
 
 /* Главная: прокрутка от верха экрана, ряды начинаются под шапкой, слайдер — под ней */
