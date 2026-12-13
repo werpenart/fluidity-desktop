@@ -49,6 +49,8 @@
             };
             document.addEventListener('mouseenter', guard, true);
             document.addEventListener('mouseover', guard, true);
+            document.addEventListener('mouseleave', guard, true);
+            document.addEventListener('mouseout', guard, true);
 
             var acc = 0, last = 0, stepAt = 0;
             document.addEventListener('wheel', function (e) {
