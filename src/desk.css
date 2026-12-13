@@ -189,7 +189,9 @@ body.mobui .mobui-hero__slide::after {
 .fd-hero__info {
     position: absolute;
     left: var(--fd-pad);
-    top: dk(324px);
+    /* Низ кнопок — на одной линии с низом точек: 64 от низа слайдера (893),
+       а слайд с кадром высотой 1180 → 1180 − 893 + 64 = 351 */
+    bottom: dk(351px);
     width: dk(912px);
     z-index: 2;
     display: flex;
