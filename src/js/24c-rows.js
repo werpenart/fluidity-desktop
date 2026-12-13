@@ -160,7 +160,10 @@
                         if (r.bottom - top > (h - top) * 0.5) { pick = i; break; }
                         continue;
                     }
-                    if (r.top >= top - 24 && r.top < h * 0.6) { pick = i; break; }
+                    // ряд, у которого карточки целиком под шапкой и начинаются в верхней части экрана
+                    var v = el.querySelector('.card__view') || el;
+                    var vr = v.getBoundingClientRect();
+                    if (vr.top >= top - 10 && vr.top < h * 0.6) { pick = i; break; }
                 }
                 if (pick < 0) return;
                 var it = comp.items[pick];
