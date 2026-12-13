@@ -366,9 +366,9 @@
                             '<div class="fd-hero__meta">' + metaLine([year, genres]) + '</div>' +
                             (card.overview ? '<div class="fd-hero__descr">' + esc(card.overview) + '</div>' : '') +
                             '<div class="fd-hero__btns">' +
-                                '<div class="fd-btn fd-btn--white mobui-hero__watch">' + icon('fd-play') + '<span>' + esc(t('watch')) + '</span></div>' +
-                                '<div class="fd-btn fd-hero__trailer">' + icon('fd-film') + '<span></span></div>' +
-                                '<div class="fd-btn fd-btn--icon mobui-hero__book">' + icon('fd-bookmark') + '</div>' +
+                                '<div class="selector fd-btn fd-btn--white mobui-hero__watch">' + icon('fd-play') + '<span>' + esc(t('watch')) + '</span></div>' +
+                                '<div class="selector fd-btn fd-hero__trailer">' + icon('fd-film') + '<span></span></div>' +
+                                '<div class="selector fd-btn fd-btn--icon mobui-hero__book">' + icon('fd-bookmark') + '</div>' +
                             '</div>' +
                         '</div>' +
                     '</div>'
@@ -379,13 +379,13 @@
                 bd.on('load', function () { bd.addClass('loaded'); });
                 bd.attr('src', tmdbImg(card.backdrop_path, window.innerWidth * (window.devicePixelRatio || 1) > 1600 ? 'original' : 'w1280'));
 
-                onTap(slide.find('.mobui-hero__watch'), function () { watchOnline(card); });
-                onTap(slide.find('.fd-hero__trailer'), function () {
+                slide.find('.mobui-hero__watch').on('hover:enter', function () { watchOnline(card); });
+                slide.find('.fd-hero__trailer').on('hover:enter', function () {
                     var tk = slide.data('mobuiTrailer');
                     if (tk) TrailerMute.play(tk, card.title || card.name || '');
                 });
                 onTap(slide.find('.fd-hero__title'), function () { openCard(card); });
-                onTap(slide.find('.mobui-hero__book'), function () {
+                slide.find('.mobui-hero__book').on('hover:enter', function () {
                     try { Lampa.Favorite.toggle('book', card); } catch (e) { }
                     self.state(slide, card);
                     var on = false;
@@ -518,6 +518,7 @@
             // Фон страницы подбирается по кадру слайда (как в макете), а не по постеру
             hero.data('bg', card ? tmdbImg(card.backdrop_path || card.poster_path, 'w300') : '');
             if (card) this.details(hero.find('.mobui-hero__slide').eq(index), card);
+            try { TV.heroSlide(hero); } catch (e) { }
 
             // Фон за слайдером меняем только на главной: на странице фильма и в других
             // разделах слайдер продолжает жить в фоне, но фон страницы не трогает
