@@ -534,7 +534,8 @@ body.mobui .mobui-bg__overlay { background-color: rgba(0, 0, 0, 0.24); }
 .fd-rarr svg { width: 100% !important; height: 100% !important; }
 .fd-rarr--next { right: var(--fd-pad); }
 .fd-rarr--prev { left: var(--fd-pad); transform: rotate(180deg); }
-.fd-rarr.on { opacity: 1; visibility: visible; transition: opacity 0.2s, visibility 0s, background 0.15s; }
+/* Как в Apple Store: стрелки проявляются, когда мышь над рядом */
+.fd-shelf:hover > .fd-rarr.on { opacity: 1; visibility: visible; transition: opacity 0.2s, visibility 0s, background 0.15s; }
 .fd-rarr:hover { background: rgba(41, 41, 41, 0.64); }
 
 /* Перетаскивание ряда мышью */
