@@ -8,7 +8,7 @@
     //    за краем кнопок — соседний слайд;
     //  • шапка — свои кнопки вместо кнопок Lampa;
     //  • пока фокус на первом ряду, слайдер остаётся на экране (страница не уезжает вверх);
-    //  • в каждом ряду увеличена карточка, на которой фокус был последним (сначала первая).
+    //  • увеличена одна карточка — в активном ряду (фокус пульта или мышь).
     var TV = {
         init: function () {
             var self = this;
@@ -190,11 +190,11 @@
             });
         },
 
-        // --- Увеличенная карточка ряда: та, где фокус был последним (сначала первая)
+        // --- Увеличенная карточка: одна на экране — в активном ряду, где сейчас фокус пульта
+        // или мышь. Мышь ушла из ряда — в нём ничего не увеличено
         cards: function () {
             var mark = function (card) {
-                var row = $(card).closest('.scroll__body');
-                row.children('.card.fd-cur').not(card).removeClass('fd-cur');
+                $('.items-line .card.fd-cur').not(card).removeClass('fd-cur');
                 $(card).addClass('fd-cur');
             };
             // Lampa ставит фокус классом focus (пульт, колесо, мышь) — следим за классом
@@ -206,12 +206,17 @@
                     }
                 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
             } catch (e) { }
-            setInterval(function () {
-                $('.items-line .scroll__body').each(function () {
-                    var c = $(this).children('.card');
-                    if (c.length && !c.filter('.fd-cur').length) c.first().addClass('fd-cur');
+            // фокус ушёл из рядов (на слайдер, в шапку) — увеличенных карточек нет
+            try {
+                Lampa.Controller.listener.follow('toggle', function (e) {
+                    if (e.name !== 'items_line') $('.items-line .card.fd-cur').removeClass('fd-cur');
                 });
-            }, 500);
+            } catch (e) { }
+            $(document).on('mouseleave', '.items-line .fd-shelf', function () {
+                var en = Lampa.Controller.enabled();
+                if (!en || en.name !== 'items_line') $(this).find('.card.fd-cur').removeClass('fd-cur');
+                else $(this).find('.card.fd-cur').not('.focus').removeClass('fd-cur');
+            });
         }
     };
 

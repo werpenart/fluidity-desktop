@@ -8050,9 +8050,9 @@
             this.wheel();
         },
 
-        // Колесо мыши на главной — обычная плавная прокрутка, как на сайте: страница едет
-        // на столько, на сколько крутнули, фокус и ряды не «прилипают». Вбок (тачпад или
-        // колесо с Shift) — ряд под мышью. Пульт и клавиши работают как раньше — через фокус
+        // Колесо мыши на главной: над рядом — листает этот ряд вбок (щелчок — одна карточка),
+        // над слайдером, заголовками и промежутками — плавно крутит страницу, как на сайте.
+        // Ничего не «прилипает» и фокус не прыгает. Пульт и клавиши — как раньше, через фокус
         wheel: function () {
             var self = this;
             var mainOf = function (t) {
@@ -8075,7 +8075,17 @@
                 var dx = e.deltaX * k, dy = e.deltaY * k;
                 if (e.shiftKey && !dx) { dx = dy; dy = 0; }
                 var row = e.target.closest('.items-line .scroll--horizontal');
-                if (row && Math.abs(dx) > Math.abs(dy)) self.glide(row, dx, true);
+                if (row) {
+                    // над рядом колесо листает ряд: щелчок колеса — одна карточка, тачпад — плавно
+                    var d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+                    if (!d) return;
+                    if (Math.abs(d) >= 50 && e.deltaMode !== 0 || Math.abs(d) >= 50 && Math.abs(d) % 1 === 0 && !dx) {
+                        var c = $(row).find('.scroll__body').first().children('.card');
+                        var w = c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 300;
+                        self.glide(row, (d > 0 ? 1 : -1) * w * Math.max(1, Math.round(Math.abs(d) / 100)), true);
+                    }
+                    else self.glide(row, d * 1.5, true);
+                }
                 else if (dy) self.glide(main, dy, false);
             }, { capture: true, passive: false });
         },
@@ -8244,7 +8254,7 @@
     //    за краем кнопок — соседний слайд;
     //  • шапка — свои кнопки вместо кнопок Lampa;
     //  • пока фокус на первом ряду, слайдер остаётся на экране (страница не уезжает вверх);
-    //  • в каждом ряду увеличена карточка, на которой фокус был последним (сначала первая).
+    //  • увеличена одна карточка — в активном ряду (фокус пульта или мышь).
     var TV = {
         init: function () {
             var self = this;
@@ -8426,11 +8436,11 @@
             });
         },
 
-        // --- Увеличенная карточка ряда: та, где фокус был последним (сначала первая)
+        // --- Увеличенная карточка: одна на экране — в активном ряду, где сейчас фокус пульта
+        // или мышь. Мышь ушла из ряда — в нём ничего не увеличено
         cards: function () {
             var mark = function (card) {
-                var row = $(card).closest('.scroll__body');
-                row.children('.card.fd-cur').not(card).removeClass('fd-cur');
+                $('.items-line .card.fd-cur').not(card).removeClass('fd-cur');
                 $(card).addClass('fd-cur');
             };
             // Lampa ставит фокус классом focus (пульт, колесо, мышь) — следим за классом
@@ -8442,12 +8452,17 @@
                     }
                 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
             } catch (e) { }
-            setInterval(function () {
-                $('.items-line .scroll__body').each(function () {
-                    var c = $(this).children('.card');
-                    if (c.length && !c.filter('.fd-cur').length) c.first().addClass('fd-cur');
+            // фокус ушёл из рядов (на слайдер, в шапку) — увеличенных карточек нет
+            try {
+                Lampa.Controller.listener.follow('toggle', function (e) {
+                    if (e.name !== 'items_line') $('.items-line .card.fd-cur').removeClass('fd-cur');
                 });
-            }, 500);
+            } catch (e) { }
+            $(document).on('mouseleave', '.items-line .fd-shelf', function () {
+                var en = Lampa.Controller.enabled();
+                if (!en || en.name !== 'items_line') $(this).find('.card.fd-cur').removeClass('fd-cur');
+                else $(this).find('.card.fd-cur').not('.focus').removeClass('fd-cur');
+            });
         }
     };
 

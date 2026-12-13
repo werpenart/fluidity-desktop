@@ -13,9 +13,9 @@
             this.wheel();
         },
 
-        // Колесо мыши на главной — обычная плавная прокрутка, как на сайте: страница едет
-        // на столько, на сколько крутнули, фокус и ряды не «прилипают». Вбок (тачпад или
-        // колесо с Shift) — ряд под мышью. Пульт и клавиши работают как раньше — через фокус
+        // Колесо мыши на главной: над рядом — листает этот ряд вбок (щелчок — одна карточка),
+        // над слайдером, заголовками и промежутками — плавно крутит страницу, как на сайте.
+        // Ничего не «прилипает» и фокус не прыгает. Пульт и клавиши — как раньше, через фокус
         wheel: function () {
             var self = this;
             var mainOf = function (t) {
@@ -38,7 +38,17 @@
                 var dx = e.deltaX * k, dy = e.deltaY * k;
                 if (e.shiftKey && !dx) { dx = dy; dy = 0; }
                 var row = e.target.closest('.items-line .scroll--horizontal');
-                if (row && Math.abs(dx) > Math.abs(dy)) self.glide(row, dx, true);
+                if (row) {
+                    // над рядом колесо листает ряд: щелчок колеса — одна карточка, тачпад — плавно
+                    var d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+                    if (!d) return;
+                    if (Math.abs(d) >= 50 && e.deltaMode !== 0 || Math.abs(d) >= 50 && Math.abs(d) % 1 === 0 && !dx) {
+                        var c = $(row).find('.scroll__body').first().children('.card');
+                        var w = c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 300;
+                        self.glide(row, (d > 0 ? 1 : -1) * w * Math.max(1, Math.round(Math.abs(d) / 100)), true);
+                    }
+                    else self.glide(row, d * 1.5, true);
+                }
                 else if (dy) self.glide(main, dy, false);
             }, { capture: true, passive: false });
         },
