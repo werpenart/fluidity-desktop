@@ -119,6 +119,11 @@ body.mobui .fd-head { pointer-events: auto; }
 /* Прокрутка главной начинается от верха экрана (иначе слайдер обрезался по низу шапки),
    шапка лежит поверх кадра */
 body.mobui:has(.activity--active .mobui-hero) .wrap__content { padding-top: 0 !important; }
+/* Высоту прокрутки Lampa считает как «экран минус шапка» — без отступа сверху внизу
+   оставалась пустая полоса высотой с шапку. Прокрутка главной — на весь экран */
+body.mobui:has(.activity--active .mobui-hero) .activity--active .activity__body,
+body.mobui:has(.activity--active .mobui-hero) .activity--active .activity__body > div,
+body.mobui:has(.activity--active .mobui-hero) .activity--active .activity__body > div > .scroll { height: 100% !important; }
 
 body.mobui .mobui-hero {
     position: relative;
