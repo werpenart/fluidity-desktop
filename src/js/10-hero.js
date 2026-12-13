@@ -515,7 +515,8 @@
             hero.data('index', index);
 
             var card = items[index];
-            hero.data('bg', card ? tmdbImg(card.poster_path, 'w500') : '');
+            // Фон страницы подбирается по кадру слайда (как в макете), а не по постеру
+            hero.data('bg', card ? tmdbImg(card.backdrop_path || card.poster_path, 'w300') : '');
             if (card) this.details(hero.find('.mobui-hero__slide').eq(index), card);
 
             // Фон за слайдером меняем только на главной: на странице фильма и в других

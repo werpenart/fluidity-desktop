@@ -127,6 +127,35 @@
             var img = this.image;
             if (!img || !this.el) return;
 
+            // Фон как в макете (кадр 2560): сплошной глубокий цвет по картинке — оттенок главного
+            // цвета кадра, яркость как у #270918 из макета, сверху затемнение 24%
+            var pal0 = this.palette(img);
+            var rgb = pal0 ? this.deep(pal0.raw) : [39, 9, 24];
+            this.el.find('.mobui-bg__img').removeClass('ready');
+            this.el.css('background-color', 'rgb(' + rgb.join(',') + ')');
+            this.color = 'rgb(' + rgb.map(function (v) { return Math.round(v * 0.76); }).join(',') + ')';
+            this.paint();
+        },
+
+        // Цвет из картинки → тот же оттенок с яркостью и насыщенностью фона из макета
+        // (#270918: яркость 15%, насыщенность 77%). Серые кадры остаются серыми
+        deep: function (c) {
+            var r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+            var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0;
+            var sv = mx ? d / mx : 0;
+            if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+            h = (h * 60 + 360) % 360;
+            sv = sv < 0.08 ? sv : Math.max(0.45, Math.min(0.8, sv * 1.2));
+            var v = 0.153;
+            var C = v * sv, X = C * (1 - Math.abs((h / 60) % 2 - 1)), m = v - C, q;
+            q = h < 60 ? [C, X, 0] : h < 120 ? [X, C, 0] : h < 180 ? [0, C, X] : h < 240 ? [0, X, C] : h < 300 ? [X, 0, C] : [C, 0, X];
+            return q.map(function (t) { return Math.round((t + m) * 255); });
+        },
+
+        drawMesh: function () {
+            var img = this.image;
+            if (!img || !this.el) return;
+
             var layers = this.el.find('.mobui-bg__img');
             var canvas = layers.filter(':not(.ready)')[0] || layers[0];
             var old = layers.not(canvas);
@@ -243,6 +272,7 @@
                 };
 
                 return {
+                    raw: top,
                     top: vivid(top),
                     left: vivid(rest[0]),
                     right: vivid(rest[1]),
