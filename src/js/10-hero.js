@@ -348,44 +348,43 @@
                 return;
             }
 
-            var hero = $('<div class="mobui-hero"><div class="mobui-hero__track"></div><div class="mobui-hero__pager"><div class="mobui-hero__dots"></div><div class="mobui-hero__pause">' + icon('pause') + icon('play-16') + '</div></div></div>');
+            var hero = $('<div class="mobui-hero"><div class="mobui-hero__track"></div><div class="mobui-hero__pager"><div class="mobui-hero__dots"></div><div class="mobui-hero__pause">' + icon('fd-pause') + icon('play-16') + '</div></div></div>');
             var track = hero.find('.mobui-hero__track');
             var dots = hero.find('.mobui-hero__dots');
 
             items.forEach(function (card, i) {
+                // Слайд по макету: кадр фильма на весь экран, слева название, год • жанры •
+                // длительность, описание и кнопки «Смотреть», «Трейлер», закладка
+                var year = cardYear(card);
+                var genres = '';
+                try { genres = Lampa.Api.sources.tmdb.getGenresNameFromIds(isSeries(card) ? 'tv' : 'movie', card.genre_ids || []).slice(0, 3).join(', '); } catch (e) { }
                 var slide = $(
                     '<div class="mobui-hero__slide">' +
-                        '<div class="mobui-hero__poster">' +
-                            '<div class="mobui-hero__shadow"></div>' +
-                            '<img src="' + esc(tmdbImg(card.poster_path, 'w500')) + '" />' +
-                            '<div class="mobui-hero__badges">' + badge(isSeries(card) ? t('series') : t('movie'), 'mobui-badge--big') + (cardQuality(card) ? badge(cardQuality(card), 'mobui-badge--big') : '') + '</div>' +
-                            '<div class="mobui-hero__rating">' + rating(cardVote(card), true) + '</div>' +
-                            '<div class="mobui-hero__bottom">' +
-                                '<div class="mobui-btn mobui-btn--white mobui-hero__watch">' + icon('play') + '<span>' + esc(t('watch')) + '</span></div>' +
-                                '<div class="mobui-hero__actions">' +
-                                    '<div class="mobui-hero__book">' + icon('bookmark-16') + '</div>' +
-                                '</div>' +
+                        '<img class="fd-hero__bd" />' +
+                        '<div class="fd-hero__info">' +
+                            '<div class="fd-hero__title">' + esc(card.title || card.name || '') + '</div>' +
+                            '<div class="fd-hero__meta">' + metaLine([year, genres]) + '</div>' +
+                            (card.overview ? '<div class="fd-hero__descr">' + esc(card.overview) + '</div>' : '') +
+                            '<div class="fd-hero__btns">' +
+                                '<div class="fd-btn fd-btn--white mobui-hero__watch">' + icon('fd-play') + '<span>' + esc(t('watch')) + '</span></div>' +
+                                '<div class="fd-btn fd-hero__trailer">' + icon('fd-film') + '<span></span></div>' +
+                                '<div class="fd-btn fd-btn--icon mobui-hero__book">' + icon('fd-bookmark') + '</div>' +
                             '</div>' +
                         '</div>' +
                     '</div>'
                 );
 
-                // Ещё не вышел — «Смотреть трейлер • 2:36» (как на странице онлайна), трейлер в плеере Lampa
-                onTap(slide.find('.mobui-hero__watch'), function () {
+                // Кадр: на большом экране — оригинал, иначе w1280
+                var bd = slide.find('.fd-hero__bd');
+                bd.on('load', function () { bd.addClass('loaded'); });
+                bd.attr('src', tmdbImg(card.backdrop_path, window.innerWidth * (window.devicePixelRatio || 1) > 1600 ? 'original' : 'w1280'));
+
+                onTap(slide.find('.mobui-hero__watch'), function () { watchOnline(card); });
+                onTap(slide.find('.fd-hero__trailer'), function () {
                     var tk = slide.data('mobuiTrailer');
                     if (tk) TrailerMute.play(tk, card.title || card.name || '');
-                    else watchOnline(card);
                 });
-                if (Trailers.upcoming(card)) {
-                    Trailers.list(card, function (keys) {
-                        Trailers.probe(keys, function (key, dur) {
-                            if (!key) return;
-                            slide.data('mobuiTrailer', key);
-                            slide.find('.mobui-hero__watch span').text(t('o_trailer_btn') + (dur ? ' • ' + Trailers.time(dur) : ''));
-                        });
-                    });
-                }
-                onTap(slide.find('.mobui-hero__poster img'), function () { openCard(card); });
+                onTap(slide.find('.fd-hero__title'), function () { openCard(card); });
                 onTap(slide.find('.mobui-hero__book'), function () {
                     try { Lampa.Favorite.toggle('book', card); } catch (e) { }
                     self.state(slide, card);
@@ -394,19 +393,8 @@
                     Toast.show(t(on ? 'fav_added' : 'fav_removed'), 'bookmark-16');
                 });
 
+                slide.data('fdGenres', genres);
                 self.state(slide, card);
-
-                if (!cardQuality(card)) {
-                    slide[0].mobui_qkey = Quality.key(card);
-                    slide[0].mobui_qapply = function (quality) {
-                        var b = slide.find('.mobui-hero__badges');
-                        var e = b.find('.mobui-badge--q');
-                        if (e.length) e.text(quality);
-                        else b.append(badge(quality, 'mobui-badge--big mobui-badge--q'));
-                    };
-                    Quality.get(card, slide[0].mobui_qapply, true);
-                }
-
                 track.append(slide);
                 dots.append('<div class="mobui-hero__dot' + (i === 0 ? ' active' : '') + '"></div>');
             });
@@ -436,6 +424,7 @@
             // «Продолжить просмотр» — сразу под каруселью, как в макете
             Cards.moveWide(body);
 
+            this.position(track, 0);
             this.select(hero, 0, items);
             this.schedule(hero);
         },
@@ -510,8 +499,9 @@
             }, true);
         },
 
-        position: function (track, index, dx) {
-            track.css('transform', 'translate3d(calc(' + (-index * 100) + '% + ' + (dx || 0) + 'px), 0, 0)');
+        // Слайды лежат друг на друге и сменяются плавным переходом (как в макете — один кадр на весь экран)
+        position: function (track, index) {
+            track.children().removeClass('on').eq(index).addClass('on');
         },
 
         state: function (slide, card) {
@@ -526,11 +516,36 @@
 
             var card = items[index];
             hero.data('bg', card ? tmdbImg(card.poster_path, 'w500') : '');
+            if (card) this.details(hero.find('.mobui-hero__slide').eq(index), card);
 
             // Фон за слайдером меняем только на главной: на странице фильма и в других
             // разделах слайдер продолжает жить в фоне, но фон страницы не трогает
             var act = Lampa.Activity.active();
             if (card && act && act.component === 'main') Bg.set(hero.data('bg'));
+        },
+
+        // Длительность и трейлер — только для показанного слайда, один раз
+        details: function (slide, card) {
+            if (!slide.length || slide.data('fdDetails')) return;
+            slide.data('fdDetails', 1);
+            var tv = isSeries(card);
+            try {
+                Lampa.Api.sources.tmdb.get((tv ? 'tv/' : 'movie/') + card.id, {}, function (d) {
+                    var mins = tv ? ((d.episode_run_time || [])[0] || 0) : (d.runtime || 0);
+                    if (!mins) return;
+                    var meta = slide.find('.fd-hero__meta');
+                    meta.html(metaLine([cardYear(card), slide.data('fdGenres'), fmtDur(mins)]));
+                }, function () { });
+            } catch (e) { }
+            try {
+                Trailers.list(card, function (keys) {
+                    Trailers.probe(keys, function (key, dur) {
+                        if (!key) return;
+                        slide.data('mobuiTrailer', key);
+                        slide.find('.fd-hero__trailer').addClass('on').find('span').text(t('trailer') + (dur ? '  •  ' + Trailers.time(dur) : ''));
+                    });
+                });
+            } catch (e) { }
         },
 
         go: function (hero, index) {

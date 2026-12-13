@@ -1,0 +1,476 @@
+/* ==========================================================================
+   Fluidity Desktop — стили компьютера поверх мобильных.
+   Макет: Figma «lampa-new-way», кадр «Slide 16:9 - 1» (2560 в ширину).
+   Все размеры — пиксели макета: dk(32px) при сборке становится calc(32px * var(--dk)),
+   --dk = ширина окна / 2560. Экраны без макета остаются мобильными.
+   ========================================================================== */
+
+body.mobui {
+    --mu-head: dk(104px);
+    --fd-pad: dk(80px);
+    --fd-glass: rgba(41, 41, 41, 0.32);
+    --fd-glass-border: rgba(255, 255, 255, 0.08);
+}
+
+/* Нижняя панель на компьютере не нужна — всё в шапке */
+body.mobui .mobui-tabbar { display: none !important; }
+body.mobui .activity__body > div > .scroll > .scroll__content { padding-bottom: dk(80px); }
+
+/* ---------- Стекло (кнопки и плашки макета) ---------- */
+
+.fd-pill {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: dk(80px);
+    padding: dk(7px);
+    border-radius: 999px;
+    border: 1px solid var(--fd-glass-border);
+    background: var(--fd-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+.fd-hbtn {
+    flex-shrink: 0;
+    width: dk(64px);
+    height: dk(64px);
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: dk(8px);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.fd-hbtn svg { width: dk(32px) !important; height: dk(32px) !important; }
+.fd-hbtn:hover { background: rgba(255, 255, 255, 0.12); }
+
+.fd-hbtn--text {
+    width: dk(128px);
+    box-sizing: border-box;
+    padding: 0 dk(12px) 0 dk(8px);
+    font: 500 dk(20px)/dk(24px) var(--mu-sans);
+}
+
+.fd-hbtn--text svg { width: dk(24px) !important; height: dk(24px) !important; }
+
+.fd-pill__div {
+    flex-shrink: 0;
+    width: 1px;
+    height: dk(32px);
+    margin: 0 dk(8px);
+    background: rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- Шапка ---------- */
+
+body.mobui .head { pointer-events: none; }
+body.mobui .fd-head { pointer-events: auto; }
+
+.mobui-head.fd-head {
+    height: var(--mu-head);
+    padding: dk(24px) dk(32px) 0;
+    align-items: center;
+}
+
+.fd-head .mobui-head__leading { gap: dk(48px); }
+.fd-head .mobui-head__menu { width: dk(64px); height: dk(64px); }
+
+.fd-head .mobui-head__title {
+    font: 400 dk(32px)/dk(40px) var(--mu-sans);
+}
+
+.fd-head .mobui-head__sub { font: 600 dk(16px)/dk(20px) var(--mu-mono); }
+
+.fd-head .mobui-head__actions {
+    gap: dk(16px);
+    padding: dk(7px) dk(7px) dk(7px) dk(7px);
+}
+
+.fd-head .mobui-head__bell { width: dk(64px); height: dk(64px); position: relative; }
+
+/* Есть новые уведомления — точка на колокольчике */
+.fd-head .mobui-head__bell.has-new::after {
+    content: '';
+    position: absolute;
+    top: dk(14px);
+    right: dk(15px);
+    width: dk(10px);
+    height: dk(10px);
+    border-radius: 50%;
+    background: #76e67a;
+}
+
+.fd-head .mobui-head__avatar {
+    width: dk(64px);
+    height: dk(64px);
+    font: 400 dk(28px)/dk(32px) var(--mu-mono);
+    border-color: rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+}
+
+/* ---------- Слайдер на главной (hero) ---------- */
+
+/* Слайдер начинается от самого верха экрана, под шапкой: высота блока — до заголовка
+   первого ряда (893 в макете), кадр уходит ниже и растворяется за рядами */
+body.mobui .mobui-hero {
+    position: relative;
+    height: dk(893px);
+    margin: calc(-1 * var(--mu-head) - 11px) 0 0;
+    overflow: visible;
+}
+
+body.mobui .mobui-hero__track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: dk(1180px);
+    display: block;
+    transform: none !important;
+    transition: none;
+    pointer-events: none;
+}
+
+body.mobui .mobui-hero__slide {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.7s ease, visibility 0s linear 0.7s;
+}
+
+body.mobui .mobui-hero__slide.on {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.7s ease, visibility 0s;
+}
+
+.fd-hero__bd {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    opacity: 0;
+    transition: opacity 0.4s;
+    /* Маска из макета: кадр непрозрачный до середины, к низу плавно исчезает */
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, rgba(0, 0, 0, 0.98) 58.3%, rgba(0, 0, 0, 0.85) 66.7%, rgba(0, 0, 0, 0.5) 75%, rgba(0, 0, 0, 0.15) 83.3%, rgba(0, 0, 0, 0.02) 91.7%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 50%, rgba(0, 0, 0, 0.98) 58.3%, rgba(0, 0, 0, 0.85) 66.7%, rgba(0, 0, 0, 0.5) 75%, rgba(0, 0, 0, 0.15) 83.3%, rgba(0, 0, 0, 0.02) 91.7%, transparent 100%);
+}
+
+.fd-hero__bd.loaded { opacity: 1; }
+
+/* Затемнение 24% поверх кадра (overlay в макете) */
+body.mobui .mobui-hero__slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.24);
+    -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+    pointer-events: none;
+}
+
+.fd-hero__info {
+    position: absolute;
+    left: var(--fd-pad);
+    top: dk(324px);
+    width: dk(912px);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    pointer-events: auto;
+}
+
+.fd-hero__title {
+    font: 500 dk(64px)/1.2 var(--mu-sans);
+    color: #fff;
+    cursor: pointer;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.fd-hero__meta {
+    display: flex;
+    align-items: center;
+    gap: dk(17px);
+    margin-top: dk(24px);
+    font: 500 dk(20px)/dk(24px) var(--mu-sans);
+    color: rgba(255, 255, 255, 0.64);
+    white-space: nowrap;
+}
+
+.fd-hero__meta .mobui-sep {
+    width: dk(6px);
+    height: dk(6px);
+    border-radius: dk(3px);
+    background: rgba(255, 255, 255, 0.64);
+}
+
+.fd-hero__descr {
+    margin-top: dk(24px);
+    font: 400 dk(20px)/dk(32px) var(--mu-sans);
+    color: #fff;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.fd-hero__btns {
+    display: flex;
+    align-items: center;
+    gap: dk(16px);
+    margin-top: dk(40px);
+}
+
+.fd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: dk(16px);
+    box-sizing: border-box;
+    width: dk(240px);
+    height: dk(64px);
+    padding: 0 dk(32px);
+    border-radius: dk(48px);
+    border: 1px solid var(--fd-glass-border);
+    background: var(--fd-glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font: 500 dk(20px)/dk(24px) var(--mu-sans);
+    color: #fff;
+    white-space: pre;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+
+.fd-btn svg { width: dk(24px) !important; height: dk(24px) !important; flex-shrink: 0; }
+.fd-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+.fd-btn--white { background: #fff; border-color: #fff; color: #292929; }
+.fd-btn--white:hover { background: rgba(255, 255, 255, 0.88); }
+.fd-btn--white svg { width: dk(14px) !important; height: dk(18px) !important; }
+
+.fd-btn--icon { width: dk(64px); padding: 0; }
+.fd-btn.mobui-hero__book.on path { fill: #fff; }
+
+/* Трейлер показываем, когда он нашёлся */
+.fd-hero__trailer { display: none; }
+.fd-hero__trailer.on { display: inline-flex; width: auto; min-width: dk(240px); }
+
+/* Точки — справа внизу слайдера */
+body.mobui .mobui-hero__pager {
+    position: absolute;
+    right: var(--fd-pad);
+    bottom: dk(64px);
+    margin: 0;
+    z-index: 2;
+    gap: dk(16px);
+    padding: dk(12px) dk(17px);
+    pointer-events: auto;
+}
+
+body.mobui .mobui-hero__dots { gap: dk(16px); }
+
+body.mobui .mobui-hero__dot {
+    width: dk(10px);
+    height: dk(10px);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.24);
+}
+
+body.mobui .mobui-hero__dot.active { width: dk(48px); }
+body.mobui .mobui-hero__dot::after { border-radius: 999px; }
+body.mobui .mobui-hero__dot:hover:not(.active) { background: rgba(255, 255, 255, 0.64); }
+
+body.mobui .mobui-hero__pause,
+body.mobui .mobui-hero__pause svg { width: dk(24px); height: dk(24px); }
+
+/* Заглушка, пока слайдер собирается */
+body.mobui .mobui-hero--wait .mobui-hero__track,
+body.mobui .mobui-hero--wait .mobui-hero__pager { display: none; }
+
+/* ---------- Ряды ---------- */
+
+/* Ряды лежат поверх кадра слайдера */
+body.mobui .activity__body .items-line { position: relative; z-index: 1; padding-bottom: dk(64px); }
+
+body.mobui .items-line__head {
+    padding: 0 var(--fd-pad);
+    margin-bottom: dk(16px);
+    min-height: dk(40px);
+}
+
+body.mobui .items-line__title,
+body.mobui .items-line__title .full-person__name { font: 500 dk(32px)/dk(40px) var(--mu-sans) !important; }
+
+body.mobui .items-line__more {
+    gap: dk(8px);
+    padding: dk(12px) dk(12px) dk(12px) dk(20px);
+    border-radius: dk(12px);
+    font: 400 dk(20px)/dk(24px) var(--mu-mono);
+    cursor: pointer;
+}
+
+body.mobui .items-line__more svg { width: dk(24px); height: dk(24px); }
+body.mobui .items-line__more:hover { background: rgba(255, 255, 255, 0.16); }
+
+/* 16px сверху и снизу — место под увеличение и рамку при наведении (вместе с заголовком
+   это 32px от заголовка до карточек, как в макете) */
+body.mobui .items-line .scroll__body {
+    gap: dk(32px);
+    padding: dk(16px) var(--fd-pad);
+}
+
+/* --- Карточка-постер (340×510) --- */
+
+body.mobui .card.mobui-card-el {
+    width: dk(340px) !important;
+    gap: 0;
+    cursor: pointer;
+}
+
+body.mobui .card.mobui-card-el .card__view {
+    height: dk(510px);
+    border-radius: dk(16px);
+    overflow: visible;
+    box-shadow: 0 0 dk(8px) rgba(0, 0, 0, 0.32);
+    transition: transform 0.2s ease;
+}
+
+body.mobui .card.mobui-card-el .card__img,
+body.mobui .card.mobui-card-el .card__view::after { border-radius: dk(16px); }
+
+body.mobui .card.mobui-card-el .card__view::after {
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 dk(2px) dk(8px) rgba(255, 255, 255, 0.16), inset 0 dk(-4px) dk(8px) rgba(0, 0, 0, 0.16);
+}
+
+/* Наведение: карточка чуть больше (340 → 360) и белая рамка 2px с отступом 2px */
+body.mobui .card.mobui-card-el .card__view::before {
+    content: '';
+    display: block !important;
+    position: absolute;
+    inset: dk(-4px);
+    border: 2px solid #fff;
+    border-radius: dk(20px);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    z-index: 4;
+    background: none !important;
+}
+
+body.mobui .card.mobui-card-el:hover .card__view { transform: scale(1.0588); }
+body.mobui .card.mobui-card-el:hover .card__view::before { opacity: 1; }
+body.mobui .card.mobui-card-el:hover .card__view::after { border-color: rgba(255, 255, 255, 0.24); }
+
+body.mobui .card.mobui-card-el .mobui-badges { left: dk(16px); top: dk(16px); gap: dk(8px); }
+
+body.mobui .card.mobui-card-el .mobui-badge {
+    padding: dk(5px) dk(8px);
+    border-radius: dk(8px);
+    font: 500 dk(16px)/dk(20px) var(--mu-mono);
+}
+
+body.mobui .card.mobui-card-el .mobui-card__rating { left: dk(16px); bottom: dk(16px); }
+
+body.mobui .card.mobui-card-el .mobui-rating {
+    gap: dk(8px);
+    padding: dk(7px) dk(12px);
+    border-radius: dk(12px);
+    font: 500 dk(20px)/dk(24px) var(--mu-mono);
+}
+
+body.mobui .card.mobui-card-el .mobui-rating svg { width: dk(24px); height: dk(24px); }
+
+body.mobui .card.mobui-card-el .card__title {
+    margin-top: dk(24px);
+    font: 500 dk(24px)/dk(32px) var(--mu-sans) !important;
+    max-height: dk(64px);
+}
+
+body.mobui .card.mobui-card-el .mobui-meta,
+body.mobui .card.mobui-card-el .mobui-meta-row { margin-top: dk(8px); }
+
+body.mobui .card.mobui-card-el .mobui-meta {
+    gap: dk(12px);
+    font: 500 dk(16px)/dk(20px) var(--mu-mono);
+    color: rgba(255, 255, 255, 0.64);
+}
+
+body.mobui .card.mobui-card-el .mobui-meta .mobui-sep { width: dk(4px); height: dk(4px); }
+
+/* --- «Продолжить просмотр» (440×248, без подписи под карточкой) --- */
+
+body.mobui .mobui-line--wide .card.mobui-card-el { width: dk(440px) !important; }
+body.mobui .mobui-line--wide .card.mobui-card-el .card__view { height: dk(248px); }
+body.mobui .mobui-line--wide .card.mobui-card-el > :not(.card__view) { display: none !important; }
+
+/* При наведении — только увеличение (440 → 460), без рамки */
+body.mobui .mobui-line--wide .card.mobui-card-el:hover .card__view { transform: scale(1.04545); }
+
+body.mobui .mobui-line--wide .mobui-wide-img { border-radius: dk(16px); }
+
+/* Затемнение нижней половины кадра (вместо рамки при наведении) */
+body.mobui .mobui-line--wide .card.mobui-card-el .card__view::before {
+    content: '';
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    border-radius: dk(16px);
+    background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.48)) !important;
+    opacity: 1 !important;
+    z-index: 2;
+    pointer-events: none;
+}
+
+body.mobui .mobui-line--wide .mobui-badges,
+body.mobui .mobui-line--wide .mobui-card__rating,
+body.mobui .mobui-line--wide .mobui-progress { z-index: 3; }
+
+body.mobui .mobui-line--wide .mobui-badge {
+    padding: dk(5px) dk(8px);
+    font: 500 dk(14px)/dk(16px) var(--mu-mono);
+}
+
+body.mobui .mobui-line--wide .mobui-wide-logo {
+    max-width: dk(336px);
+    max-height: dk(78px);
+}
+
+body.mobui .mobui-line--wide .mobui-rating {
+    gap: dk(6px);
+    padding: dk(5px) dk(8px);
+    border-radius: dk(8px);
+    font: 500 dk(16px)/dk(20px) var(--mu-mono);
+}
+
+body.mobui .mobui-line--wide .mobui-rating svg { width: dk(16px); height: dk(16px); }
+
+body.mobui .mobui-line--wide .mobui-card__rating { bottom: dk(16px); }
+body.mobui .mobui-line--wide .mobui-has-progress .mobui-card__rating { bottom: dk(38px); }
+
+body.mobui .mobui-line--wide .mobui-wide-watch { right: dk(16px); bottom: dk(22px); gap: dk(8px); }
+body.mobui .mobui-line--wide .mobui-has-progress .mobui-wide-watch { bottom: dk(44px); }
+body.mobui .mobui-line--wide .mobui-wide-watch svg { width: dk(20px); height: dk(20px); }
+body.mobui .mobui-line--wide .mobui-wide-watch__text { gap: dk(6px); font: 500 dk(16px)/dk(20px) var(--mu-mono); }
+
+body.mobui .mobui-line--wide .mobui-progress {
+    left: dk(16px);
+    right: dk(16px);
+    bottom: dk(16px);
+    height: dk(6px);
+    background: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}

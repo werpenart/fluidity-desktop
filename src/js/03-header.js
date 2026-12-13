@@ -7,14 +7,23 @@
         init: function () {
             var self = this;
 
+            // Шапка по макету «lampa-new-way» (кадр 2560): слева меню и «Назад», рядом название
+            // раздела; справа поиск, уведомления, настройки, полный экран и профиль
             this.el = $(
-                '<div class="mobui-head">' +
+                '<div class="mobui-head fd-head">' +
                     '<div class="mobui-head__leading">' +
-                        '<div class="mobui-head__menu">' + icon('menu') + '</div>' +
+                        '<div class="fd-pill fd-head__nav">' +
+                            '<div class="fd-hbtn mobui-head__menu">' + icon('fd-menu') + '</div>' +
+                            '<i class="fd-pill__div"></i>' +
+                            '<div class="fd-hbtn fd-hbtn--text fd-head__back">' + icon('fd-back') + '<span>' + esc(t('back')) + '</span></div>' +
+                        '</div>' +
                         '<div class="mobui-head__titles"><div class="mobui-head__title"></div><div class="mobui-head__sub"></div></div>' +
                     '</div>' +
-                    '<div class="mobui-head__actions">' +
-                        '<div class="mobui-head__bell">' + icon('bell-dot') + '</div>' +
+                    '<div class="fd-pill mobui-head__actions">' +
+                        '<div class="fd-hbtn fd-head__search">' + icon('fd-search') + '</div>' +
+                        '<div class="fd-hbtn mobui-head__bell">' + icon('fd-bell') + '</div>' +
+                        '<div class="fd-hbtn fd-head__settings">' + icon('fd-bolt') + '</div>' +
+                        '<div class="fd-hbtn fd-head__full">' + icon('fd-maximize') + '</div>' +
                         '<div class="mobui-avatar mobui-head__avatar"></div>' +
                     '</div>' +
                 '</div>'
@@ -23,8 +32,22 @@
             $('.head').append(this.el);
 
             onTap(this.el.find('.mobui-head__menu'), function () { Drawer.open(); });
+            onTap(this.el.find('.fd-head__back'), function () { Lampa.Controller.back(); });
+            onTap(this.el.find('.fd-head__search'), function () { TabBar.go('search'); });
             onTap(this.el.find('.mobui-head__bell'), function () { Notify.open(); });
-            onTap(this.el.find('.mobui-head__avatar'), function () { Lampa.Controller.toggle('settings'); });
+            onTap(this.el.find('.fd-head__settings'), function () { TabBar.go('settings'); });
+            onTap(this.el.find('.fd-head__full'), function () {
+                var d = document, el = d.documentElement;
+                try {
+                    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+                    else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+                } catch (e) { }
+            });
+            onTap(this.el.find('.mobui-head__avatar'), function () {
+                var p = $('.head .open--profile');
+                if (p.length) p.trigger('hover:enter');
+                else Lampa.Controller.toggle('settings');
+            });
 
             var title = $('.head .head__title');
             var sync = function () { self.setTitle(title.text()); };
@@ -51,21 +74,8 @@
             this.el.find('.mobui-head__title').text(text);
             this.fitTitle();
         },
-        // Длинное название раздела («Історія переглядів») не обрезаем сразу: сначала уменьшаем
-        // шрифт до 18px, и только если и так не влезает — многоточие
-        fitTitle: function () {
-            var el = this.el && this.el.find('.mobui-head__title')[0];
-            if (!el) return;
-            var size = 24;
-            el.style.fontSize = '';
-            el.style.lineHeight = '';
-            if (!el.clientWidth) return;
-            while (el.scrollWidth > el.clientWidth + 1 && size > 18) {
-                size -= 1;
-                el.style.fontSize = size + 'px';
-                el.style.lineHeight = '32px';
-            }
-        },
+        // На компьютере название раздела всегда одного размера (по макету)
+        fitTitle: function () { },
         profileName: function () {
             var custom = Lampa.Storage.get('mobui_profile_name', '');
             if (custom) return custom;

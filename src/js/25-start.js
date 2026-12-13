@@ -31,6 +31,7 @@
         $('head').append('<style id="mobui-style">' + CSS + '</style>');
 
         document.body.classList.add('mobui');
+        Wheel.scale();
 
         // Z01 в «новом» виде рисует серии своей разметкой (mo-tile), которую наша страница онлайна
         // не понимает. Пока работает Fluidity, Z01 читает «классический» вид — сохранённую

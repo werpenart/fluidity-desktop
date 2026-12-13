@@ -68,6 +68,12 @@ def main():
 
     with open(os.path.join(SRC, 'style.css'), encoding='utf-8') as fh:
         css = fh.read()
+    # Стили компьютера — поверх мобильных. Размеры пишутся в пикселях макета 2560:
+    # dk(32px) → calc(32px * var(--dk)), где --dk = ширина окна / 2560 (интерфейс резиновый)
+    with open(os.path.join(SRC, 'desk.css'), encoding='utf-8') as fh:
+        desk = fh.read()
+    desk = re.sub(r'dk\((-?[\d.]+px)\)', r'calc(\1 * var(--dk, 1))', desk)
+    css += '\n' + desk
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
     css = re.sub(r'\s+', ' ', css)
     css = re.sub(r'\s*([{};,>])\s*', r'\1', css).strip()
