@@ -509,3 +509,36 @@ body.mobui .mobui-line--wide .mobui-progress {
 /* Сплошной цвет по кадру (считается в Bg.draw), затемнение 24% как overlay в макете */
 body.mobui .mobui-bg__img { display: none; }
 body.mobui .mobui-bg__overlay { background-color: rgba(0, 0, 0, 0.24); }
+
+/* ---------- Стрелки прокрутки рядов (Frame 176 / 188) ---------- */
+
+/* 64×64, стекло, шеврон 8×16 толщиной 3; справа в 80 от края, по центру карточек */
+.fd-rarr {
+    position: absolute;
+    z-index: 5;
+    width: dk(64px);
+    height: dk(64px);
+    margin-top: dk(-32px);
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(41, 41, 41, 0.32);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0s linear 0.2s, background 0.15s;
+}
+
+.fd-rarr svg { width: 100% !important; height: 100% !important; }
+.fd-rarr--next { right: var(--fd-pad); }
+.fd-rarr--prev { left: var(--fd-pad); transform: rotate(180deg); }
+.fd-rarr.on { opacity: 1; visibility: visible; transition: opacity 0.2s, visibility 0s, background 0.15s; }
+.fd-rarr:hover { background: rgba(41, 41, 41, 0.64); }
+
+/* Перетаскивание ряда мышью */
+body.mobui .items-line .scroll--horizontal { cursor: grab; scrollbar-width: none; }
+body.mobui .items-line .scroll--horizontal::-webkit-scrollbar { display: none; }
+body.mobui .items-line .scroll--horizontal.fd-dragging { cursor: grabbing; scroll-behavior: auto; }
+body.mobui .items-line .scroll--horizontal.fd-dragging .card { pointer-events: none; }
