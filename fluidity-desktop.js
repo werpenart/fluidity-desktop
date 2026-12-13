@@ -8339,7 +8339,7 @@
                     else { Hero.go(hero, (hero.data('index') || 0) + 1); setTimeout(function () { pick(i); }, 30); }
                 },
                 up: function () { Lampa.Controller.toggle('head'); },
-                down: function () { comp.emit('down'); },
+                down: function () { window.fdVert = Date.now(); comp.emit('down'); },
                 back: function () { comp.emit('back'); }
             });
             Lampa.Controller.toggle('fd_hero');
@@ -8359,19 +8359,25 @@
 
         // Порядок строк для пульта = порядок на экране: слайдер, «Продолжить просмотр», ряды.
         // Скрытый ряд-источник слайдера — пропускаем
-        // Пульт: при переходе в ряд (вверх/вниз) фокус — на его первую карточку, ряд — в начало
+        // Пульт: при переходе в ряд вверх/вниз фокус — на его первую карточку (ряд едет в начало).
+        // После возврата со страницы фильма фокус остаётся там, где был
         firstCard: function (comp) {
-            if (comp.fdFirst) return;
-            comp.fdFirst = true;
-            var orig = comp.emit;
-            comp.emit = function (name) {
-                if (name === 'down' || name === 'up') {
-                    var to = comp.active + (name === 'down' ? 1 : -1);
-                    var it = comp.items[to];
-                    if (it && !it.fdHero) it.last = null;
-                }
-                return orig.apply(comp, arguments);
-            };
+            if (!window.fdVertBound) {
+                window.fdVertBound = true;
+                document.addEventListener('keydown', function (e) {
+                    var c = e.keyCode;
+                    if (c === 38 || c === 40) window.fdVert = Date.now();
+                }, true);
+            }
+            (comp.items || []).forEach(function (it) {
+                if (it.fdHero || it.fdFirst) return;
+                it.fdFirst = true;
+                var orig = it.toggle;
+                it.toggle = function () {
+                    if (Date.now() - (window.fdVert || 0) < 400) it.last = null;
+                    return orig.apply(this, arguments);
+                };
+            });
         },
 
         sync: function () {
@@ -8400,6 +8406,7 @@
             // скрытые строки — в конец, до них пульт не доходит (вниз упирается в последний видимый)
             var next = head.concat(vis);
             var same = next.length === items.length - hidden.length && next.every(function (it, i) { return items[i] === it; });
+            this.firstCard(comp);
             if (same && !hidden.length) return;
 
             var keep = hidden.filter(function (it) { return !it.fdHero; });
@@ -8414,7 +8421,6 @@
             if (hero.length && !comp.fdStarted) {
                 comp.fdStarted = true;
                 this.wrapScroll(comp, hero);
-                this.firstCard(comp);
                 var en = Lampa.Controller.enabled();
                 if (en && (en.name === 'items_line' || en.name === 'content')) { comp.active = 0; comp.items[0].toggle(); }
             }
