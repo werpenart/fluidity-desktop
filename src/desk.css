@@ -381,6 +381,14 @@ body.mobui .card.mobui-card-el.mobui-press:hover .card__view { transform: scale(
 body.mobui .card.mobui-card-el.focus .card__view::after,
 body.mobui .card.mobui-card-el.hover .card__view::after { border-color: rgba(255, 255, 255, 0.24); }
 
+/* Своя анимация вместо анимаций Lampa: у неё при наведении и нажатии карточка «подпрыгивает»
+   (animation-card-focus, animation-trigger-enter) поверх нашего плавного увеличения — отсюда рывок */
+body.mobui .card .card__view,
+body.mobui .card.focus .card__view,
+body.mobui .card.hover .card__view,
+body.mobui .card.animate-trigger-enter .card__view,
+body.mobui .card-episode .full-episode { animation: none !important; }
+
 /* Список просмотренных серий, который Lampa показывает над карточкой при наведении, — не нужен */
 body.mobui .card-watched { display: none !important; }
 
