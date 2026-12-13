@@ -70,6 +70,13 @@
                 body.style.transition = 'none';
                 body.style.transform = horiz ? 'translate3d(' + Math.round(v) + 'px, 0px, 0px)' : 'translate3d(0px, ' + Math.round(v) + 'px, 0px)';
             };
+            // кадр анимации; если браузер кадры не даёт (свёрнутая вкладка, слабый ТВ) — по таймеру
+            var frame = function (fn) {
+                var done = false;
+                var id = requestAnimationFrame(function () { if (!done) { done = true; fn(); } });
+                setTimeout(function () { if (!done) { done = true; cancelAnimationFrame(id); fn(); } }, 34);
+                return 1;
+            };
             var tick = function () {
                 var d = st.target - st.pos;
                 if (Math.abs(d) < 0.5) {
@@ -90,9 +97,9 @@
                 st.pos += d * (1 - Math.exp(-(dt || 16) / 90));
                 set(st.pos);
                 if (Date.now() - (st.vis || 0) > 120) { st.vis = Date.now(); try { Lampa.Layer.visible(sc); } catch (e) { } if (horiz) self.feed(sc); }
-                st.raf = requestAnimationFrame(tick);
+                st.raf = frame(tick);
             };
-            if (!st.raf) { st.t = Date.now(); st.raf = requestAnimationFrame(tick); }
+            if (!st.raf) { st.t = Date.now(); st.raf = frame(tick); }
         },
 
         // Lampa дорисовывает карточки ряда по мере того, как по нему идёт фокус. При прокрутке
