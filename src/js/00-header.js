@@ -9,7 +9,7 @@
     if (window.fldesk_plugin_loaded) return;
     window.fldesk_plugin_loaded = true;
 
-    var VERSION = '0.3.3';
+    var VERSION = '0.3.4';
     var ICONS = /*@ICONS@*/{};
     var CSS = /*@CSS@*/'';
 
