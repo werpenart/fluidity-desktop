@@ -97,6 +97,97 @@
             });
         },
 
+        // Пара «кадр + логотип» для карточки «Продолжить просмотр»: выбирается один раз и дальше
+        // не меняется. Сначала главный кадр и главный логотип; если логотип на кадре не читается
+        // (мало контраста под ним) — следующий логотип, потом следующий кадр
+        PAIR_KEY: 'fldesk_pair_v1',
+        pairs: null,
+
+        pair: function (card, cb) {
+            var self = this;
+            var key = (isSeries(card) ? 'tv' : 'movie') + '_' + card.id;
+            if (!this.pairs) {
+                try { this.pairs = JSON.parse(localStorage.getItem(this.PAIR_KEY) || '{}') || {}; } catch (e) { this.pairs = {}; }
+            }
+            if (this.pairs[key]) return cb(this.pairs[key]);
+
+            this.get(card, function (art) {
+                // Местное название уже нарисовано на кадре — логотип не нужен
+                if (art.titled && art.backdrops.length) return cb(self.keep(key, { bd: art.backdrops[0], logo: '' }));
+                var bds = (art.bds && art.bds.length) ? art.bds : (card.backdrop_path ? [card.backdrop_path] : []);
+                var lgs = (art.lgs && art.lgs.length) ? art.lgs : (art.logo ? [art.logo] : []);
+                if (!bds.length) return cb({ bd: '', logo: lgs[0] || '' });
+                if (!lgs.length) return cb(self.keep(key, { bd: bds[0], logo: '' }));
+
+                var pairs = [];
+                lgs.slice(0, 3).forEach(function (l) { bds.slice(0, 5).forEach(function (b) { pairs.push([b, l]); }); });
+                var best = null, i = 0;
+                var next = function () {
+                    if (i >= pairs.length) return cb(self.keep(key, best ? best.p : { bd: bds[0], logo: lgs[0] }));
+                    var pr = pairs[i++];
+                    self.contrast(pr[0], pr[1], function (ratio) {
+                        var p = { bd: pr[0], logo: pr[1] };
+                        if (ratio === null) return cb(self.keep(key, p, true));
+                        if (!best || ratio > best.r) best = { p: p, r: ratio };
+                        if (ratio >= 2.5) return cb(self.keep(key, p));
+                        next();
+                    });
+                };
+                next();
+            });
+        },
+
+        keep: function (key, p, temp) {
+            if (!temp) {
+                this.pairs[key] = p;
+                try { localStorage.setItem(this.PAIR_KEY, JSON.stringify(this.pairs)); } catch (e) { }
+            }
+            return p;
+        },
+
+        // Картинки для проверки — маленькие (w300) и с CORS, чтобы прочитать их пиксели
+        pix: {},
+        image: function (path, cb) {
+            var self = this;
+            if (this.pix[path]) return cb(this.pix[path]);
+            var img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function () { self.pix[path] = img; cb(img); };
+            img.onerror = function () { cb(null); };
+            img.src = tmdbImg(path, 'w300');
+        },
+
+        // Контраст (как WCAG) между логотипом и кадром в середине, где логотип лежит.
+        // null — пиксели прочитать нельзя (нет CORS)
+        contrast: function (bd, logo, cb) {
+            var self = this;
+            var lum = function (r, g, b) {
+                var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+            };
+            this.image(bd, function (bi) {
+                self.image(logo, function (li) {
+                    if (!bi || !li) return cb(null);
+                    try {
+                        // кадр: средняя яркость середины (76% ширины, 32% высоты — место логотипа)
+                        var cv = document.createElement('canvas'); cv.width = 64; cv.height = 36;
+                        var cx = cv.getContext('2d'); cx.drawImage(bi, 0, 0, 64, 36);
+                        var d = cx.getImageData(8, 12, 48, 12).data, sb = 0, nb = 0;
+                        for (var k = 0; k < d.length; k += 4) { sb += lum(d[k], d[k + 1], d[k + 2]); nb++; }
+                        // логотип: средняя яркость непрозрачных пикселей
+                        var lw = 64, lh = Math.max(8, Math.round(64 * li.naturalHeight / Math.max(1, li.naturalWidth)));
+                        var cl = document.createElement('canvas'); cl.width = lw; cl.height = lh;
+                        var lx = cl.getContext('2d'); lx.drawImage(li, 0, 0, lw, lh);
+                        var e = lx.getImageData(0, 0, lw, lh).data, sl = 0, nl = 0;
+                        for (var j = 0; j < e.length; j += 4) { if (e[j + 3] < 160) continue; sl += lum(e[j], e[j + 1], e[j + 2]); nl++; }
+                        if (!nb || !nl) return cb(0);
+                        var a = sb / nb, b = sl / nl;
+                        cb((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
+                    } catch (x) { cb(null); }
+                });
+            });
+        },
+
         get: function (card, cb) {
             this.load();
 
@@ -106,7 +197,7 @@
             // в старых записях без логотипа не спрашивали логотип на языке оригинала — дозапрашиваем один раз
             var orig = String(card.original_language || '').toLowerCase();
             // старые записи без логотипа: тогда не искали логотип на языке оригинала и кадры с названием — один раз дозапрашиваем
-            if (c && Date.now() - c.t < this.TTL && (c.ti === 2 || (c.logo && (!orig || orig === 'en')))) return cb(c);
+            if (c && c.bds && Date.now() - c.t < this.TTL && (c.ti === 2 || (c.logo && (!orig || orig === 'en')))) return cb(c);
 
             if (this.waiting[key]) return this.waiting[key].push(cb);
             this.waiting[key] = [cb];
@@ -153,7 +244,21 @@
                         if (titled.length) logo = '';
                     }
 
+                    // Кандидаты для пары «кадр + логотип» в «Продолжить просмотр»: главный (Primary) кадр
+                    // TMDB — первым, дальше кадры без текста по рейтингу; логотипы — в порядке языков
+                    var prim = json.backdrop_path || '';
+                    var bds = backs.map(function (b) { return b.file_path; });
+                    if (prim) bds = [prim].concat(bds.filter(function (f) { return f !== prim; }));
+                    var lgs = [];
+                    [lang, 'en', orig || 'en', null].forEach(function (lc) {
+                        (images.logos || []).forEach(function (l) {
+                            if ((l.iso_639_1 || null) === lc && !/\.svg$/i.test(l.file_path) && lgs.indexOf(l.file_path) < 0) lgs.push(l.file_path);
+                        });
+                    });
+
                     var art = {
+                        bds: bds.slice(0, 6),
+                        lgs: lgs.slice(0, 4),
                         backdrops: (titled.length ? titled : backs).slice(0, 3).map(function (b) { return b.file_path; }),
                         titled: titled.length > 0,
                         ti: 2,

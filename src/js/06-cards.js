@@ -223,10 +223,8 @@
             var logo = $('<img class="mobui-card mobui-wide-logo" />');
 
             img.on('load', function () { img.addClass('loaded'); });
-            logo.on('load', function () {
-                if (Art.isDark(logo[0])) { logo.addClass('mobui-wide-logo--light'); Cards.logoLight[logo.attr('src')] = true; }
-                logo.addClass('loaded');
-            });
+            // Логотип в своих цветах: читаемость обеспечивает выбор пары по контрасту
+            logo.on('load', function () { logo.addClass('loaded'); });
 
             // Логотип читаем на любом кадре: картинку загружаем с CORS, чтобы узнать её яркость.
             // Если сервер картинок CORS не даёт — грузим как обычно, без проверки
@@ -247,17 +245,11 @@
                 var meta = $(el).find('.mobui-meta');
                 if (art.genre && meta.length && !cardGenre(data)) meta.html(metaLine([art.genre, cardYear(data)])).show();
 
-                var list = art.backdrops.length ? art.backdrops : (data.backdrop_path ? [data.backdrop_path] : []);
-                // Кадр выбираем случайно один раз за запуск: при новой отрисовке карточки — тот же
-                var key = (isSeries(data) ? 'tv' : 'movie') + '_' + data.id;
-                var pick = Cards.widePick[key];
-                if (pick === undefined || pick >= list.length) pick = Cards.widePick[key] = Math.floor(Math.random() * list.length);
-                if (list.length) Cards.setShown(img, tmdbImg(list[pick], 'w780'));
-                if (art.logo) {
-                    var lsrc = tmdbImg(art.logo, 'w500');
-                    if (Cards.logoLight[lsrc]) logo.addClass('mobui-wide-logo--light');
-                    Cards.setShown(logo, lsrc);
-                }
+                // Пара «кадр + логотип» выбрана один раз по контрасту и дальше не меняется
+                Art.pair(data, function (p) {
+                    if (p.bd) Cards.setShown(img, tmdbImg(p.bd, 'w1280'));
+                    if (p.logo) Cards.setShown(logo, tmdbImg(p.logo, 'w500'));
+                });
             });
 
             var percent = 0;
