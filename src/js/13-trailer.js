@@ -14,7 +14,8 @@
 
         play: function (key, title) {
             if (!key) return;
-            this.armed = Date.now();
+            // На компьютере браузер пускает ролик со звуком сразу после нажатия — старт без звука
+            // и кнопка «Включить звук» (нужные только iPhone) не используются
             Lampa.Player.play({ title: title || '', url: 'https://www.youtube.com/watch?v=' + key, youtube: true, id: key });
         },
 
