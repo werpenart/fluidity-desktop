@@ -8479,14 +8479,18 @@
                 view.style.removeProperty('--fd-ry');
             };
             var pending = null;
-            $(document).on('mousemove', '.items-line .card .card__view', function (e) {
-                var view = this, ev = e.originalEvent || e;
+            // слушаем в фазе захвата: Lampa сама может остановить mousemove
+            var lastView = null;
+            document.addEventListener('mousemove', function (ev) {
+                var view = ev.target && ev.target.closest ? ev.target.closest('.items-line .card .card__view') : null;
+                if (lastView && lastView !== view) { flat(lastView); lastView = null; }
+                if (!view) return;
+                lastView = view;
                 if (pending) { pending.view = view; pending.ev = ev; return; }
                 pending = { view: view, ev: ev };
                 requestAnimationFrame(function () { var p = pending; pending = null; if (p) tilt(p.view, p.ev); });
                 setTimeout(function () { var p = pending; pending = null; if (p) tilt(p.view, p.ev); }, 40);
-            });
-            $(document).on('mouseleave', '.items-line .card .card__view', function () { flat(this); });
+            }, true);
 
             $(document).on('mouseleave', '.items-line .fd-shelf', function () {
                 var en = Lampa.Controller.enabled();
