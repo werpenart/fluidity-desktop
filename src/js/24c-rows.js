@@ -2,8 +2,8 @@
     /* Прокрутка рядов мышью: стрелки (макет, Frame 176/188) и перетаскивание */
     /* ------------------------------------------------------------------ */
 
-    // Колесо мыши крутит страницу вниз-вверх. Ряд вбок — стрелками справа и слева,
-    // перетаскиванием с зажатой кнопкой, колесом с Shift и тачпадом
+    // Ряд листается колесом мыши над ним (по карточке), стрелками справа и слева,
+    // перетаскиванием с зажатой кнопкой и тачпадом
     var Rows = {
         init: function () {
             var self = this;
@@ -18,7 +18,7 @@
             var self = this;
             $('.items-line .scroll--horizontal').each(function () {
                 var sc = this;
-                if (sc.fdRows) { if (all) sc.fdRows(); return; }
+                if (sc.fdRows) { if (all) sc.fdRows(); sc.fdFocus(); return; }
                 self.bind(sc);
             });
         },
@@ -53,6 +53,77 @@
             onTap(next, function () { step(1); });
 
             sc.addEventListener('scroll', upd, { passive: true });
+
+            // --- Карточка в фокусе: в каждом ряду одна увеличена (сначала первая), как в Lampa.
+            // Наведение мышью переводит фокус на карточку, он остаётся на ней и после ухода мыши
+            var cards = function () { return $(sc).find('.scroll__body').first().children('.card'); };
+            var cur = function () { var c = cards(), i = c.index(c.filter('.fd-cur')); return i < 0 ? 0 : i; };
+            var setCur = function (i) {
+                var c = cards();
+                if (!c.length) return;
+                i = Math.max(0, Math.min(c.length - 1, i));
+                c.filter('.fd-cur').not(c.eq(i)).removeClass('fd-cur');
+                c.eq(i).addClass('fd-cur');
+            };
+            sc.fdFocus = function () { if (!cards().filter('.fd-cur').length) setCur(0); };
+            sc.fdFocus();
+            $(sc).on('mouseenter', '.card', function () { if (!sc.classList.contains('fd-dragging')) setCur(cards().index(this)); });
+
+            // --- Колесо мыши над рядом листает его по одной карточке: фокус переходит на
+            // соседнюю, ряд плавно доезжает так, чтобы она стояла у левого края (как в Lampa).
+            // На первой карточке колесо вверх и на последней вниз листают уже страницу
+            var target = null, raf = 0;
+            var glide = function () {
+                raf = 0;
+                if (target === null) return;
+                var d = target - sc.scrollLeft;
+                if (Math.abs(d) < 1) { sc.scrollLeft = target; target = null; return; }
+                sc.scrollLeft += d * 0.22;
+                raf = requestAnimationFrame(glide);
+            };
+            var bring = function (i) {
+                var c = cards().eq(i)[0];
+                if (!c) return;
+                var pad = parseFloat(getComputedStyle(sc.querySelector('.scroll__body')).paddingLeft) || 0;
+                var max = sc.scrollWidth - sc.clientWidth;
+                target = Math.max(0, Math.min(max, c.offsetLeft - pad));
+                if (!raf) raf = requestAnimationFrame(glide);
+            };
+            var acc = 0, last = 0;
+            sc.addEventListener('wheel', function (e) {
+                // Тачпад вбок и колесо с Shift — обычная прокрутка браузера
+                if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+                var dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+                var i = cur(), n = cards().length;
+                var dir = dy > 0 ? 1 : -1;
+                if ((dir < 0 && i <= 0) || (dir > 0 && i >= n - 1)) { acc = 0; return; }
+                e.preventDefault();
+                e.stopPropagation();
+                // Один щелчок колеса — одна карточка; тачпад и «свободное» колесо копят движение
+                var now = Date.now();
+                if (now - last > 250 || (acc && (acc > 0) !== (dy > 0))) acc = 0;
+                last = now;
+                acc += dy;
+                if (Math.abs(acc) < 40) return;
+                acc = 0;
+                setCur(i + dir);
+                bring(i + dir);
+            }, { passive: false });
+
+            // После стрелок, перетаскивания или тачпада фокус — на первую видимую карточку,
+            // если прежняя ушла за край
+            var idle = 0;
+            sc.addEventListener('scroll', function () {
+                if (target !== null) return;
+                clearTimeout(idle);
+                idle = setTimeout(function () {
+                    var c = cards(), box = sc.getBoundingClientRect();
+                    var on = c.filter('.fd-cur')[0];
+                    var vis = function (el) { var r = el.getBoundingClientRect(); return r.left >= box.left - 2 && r.right <= box.right + 2; };
+                    if (on && vis(on)) return;
+                    for (var k = 0; k < c.length; k++) if (vis(c[k])) { setCur(k); break; }
+                }, 150);
+            }, { passive: true });
 
             // Перетаскивание мышью
             var down = false, moved = false, sx = 0, sl = 0;

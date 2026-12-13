@@ -362,8 +362,9 @@ body.mobui .card.mobui-card-el .card__view {
 body.mobui .card.mobui-card-el .card__img,
 body.mobui .card.mobui-card-el .card__view::after { border-radius: dk(16px); }
 
+/* Обводка: в макете на картинке она еле заметна (замер по пикселям: ~6% белого) */
 body.mobui .card.mobui-card-el .card__view::after {
-    border-color: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.06);
     box-shadow: inset 0 dk(2px) dk(8px) rgba(255, 255, 255, 0.16), inset 0 dk(-4px) dk(8px) rgba(0, 0, 0, 0.16);
 }
 
@@ -378,10 +379,10 @@ body.mobui .card.mobui-card-el.mobui-press .card__view {
 }
 
 body.mobui .card.mobui-card-el.mobui-press .card__view { transform: none !important; box-shadow: 0 0 dk(8px) rgba(0, 0, 0, 0.32) !important; }
-body.mobui .card.mobui-card-el:hover .card__view,
-body.mobui .card.mobui-card-el.mobui-press:hover .card__view { transform: scale(1.0588) !important; }
+/* Увеличена карточка в фокусе ряда (fd-cur): сначала первая, дальше — под мышью */
+body.mobui .card.mobui-card-el.fd-cur .card__view { transform: scale(1.0588) !important; }
 body.mobui .card.mobui-card-el.focus .card__view::after,
-body.mobui .card.mobui-card-el.hover .card__view::after { border-color: rgba(255, 255, 255, 0.24); }
+body.mobui .card.mobui-card-el.hover .card__view::after { border-color: rgba(255, 255, 255, 0.06); }
 
 /* Своя анимация вместо анимаций Lampa: у неё при наведении и нажатии карточка «подпрыгивает»
    (animation-card-focus, animation-trigger-enter) поверх нашего плавного увеличения — отсюда рывок */
@@ -437,8 +438,7 @@ body.mobui .mobui-line--wide .card.mobui-card-el .card__view { height: dk(248px)
 body.mobui .mobui-line--wide .card.mobui-card-el > :not(.card__view) { display: none !important; }
 
 /* При наведении — только увеличение (440 → 460), без рамки */
-body.mobui .mobui-line--wide .card.mobui-card-el:hover .card__view,
-body.mobui .mobui-line--wide .card.mobui-card-el.mobui-press:hover .card__view { transform: scale(1.04545) !important; }
+body.mobui .mobui-line--wide .card.mobui-card-el.fd-cur .card__view { transform: scale(1.04545) !important; }
 
 body.mobui .mobui-line--wide .mobui-wide-img { border-radius: dk(16px); }
 
