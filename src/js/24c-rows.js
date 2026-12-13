@@ -14,7 +14,8 @@
         },
 
         // Колесо мыши на главной — как у самой Lampa (заточено под телевизор), только ровнее:
-        //  • где бы ни был курсор: щелчок — следующий/предыдущий ряд, в нём выбрана первая
+        //  • курсор над активным рядом (где фокус): щелчок — соседняя карточка этого ряда;
+        //  • в любом другом месте: щелчок — следующий/предыдущий ряд, в нём выбрана первая
         //    карточка, страница доезжает до ряда;
         //  • тачпад вбок или колесо с Shift над рядом — соседняя карточка.
         // Один щелчок — ровно один шаг (быстрая прокрутка не перескакивает через ряды).
@@ -75,7 +76,11 @@
                 stepAt = now;
 
                 var row = e.target.closest('.items-line .scroll--horizontal');
-                if (row && horizontal) { self.step(row, dir); return; }
+                // над активным рядом (где сейчас фокус) — листаем его карточки, как в Lampa;
+                // над любым другим местом — следующий/предыдущий ряд
+                var en = Lampa.Controller.enabled();
+                var activeEl = en && en.name === 'items_line' && comp.items[comp.active] ? comp.items[comp.active].render(true) : null;
+                if (row && (horizontal || (activeEl && activeEl.contains(row)))) { self.step(row, dir); return; }
                 self.vert(comp, dir);
             }, { capture: true, passive: false });
         },
