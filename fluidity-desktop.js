@@ -8194,6 +8194,9 @@
         step: function (sc, dir) {
             var ln = this.line(sc);
             if (!ln) return false;
+            // Lampa рисует только первые карточки ряда — сначала просим дорисовать следующие,
+            // иначе на последней нарисованной карточке ряд казался законченным
+            if (dir > 0) this.feed(sc, true);
             var cards = $(sc).find('.scroll__body').first().children('.card');
             if (!cards.length) return false;
             var cur = cards.filter('.fd-cur')[0] || cards.filter('.focus')[0];
