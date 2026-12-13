@@ -177,7 +177,12 @@
                 }
             };
 
-            var step = function (dir) { self.step(sc, dir, false); };
+            // стрелка — на одну карточку (ширина карточки с промежутком), как колесо: фокус не трогаем
+            var step = function (dir) {
+                var c = $(sc).find('.scroll__body').first().children('.card');
+                var w = c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : (c[0] ? c[0].offsetWidth : 300);
+                self.glide(sc, dir * w, true);
+            };
             prev.on('click', function (e) { e.stopPropagation(); step(-1); });
             next.on('click', function (e) { e.stopPropagation(); step(1); });
 
