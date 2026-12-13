@@ -33,12 +33,30 @@
                 if (compOf(e.target)) e.stopPropagation();
             }, true);
 
+            // Когда страница едет от колеса, под неподвижный курсор подъезжают другие карточки,
+            // и браузер считает это наведением — Lampa переставляла фокус на карточку под курсором,
+            // и первая карточка ряда не оставалась выбранной. Наведение засчитываем только
+            // при настоящем движении мыши
+            var moveAt = 0, wheelAt = 0;
+            document.addEventListener('mousemove', function (e) {
+                if (e.movementX || e.movementY) moveAt = Date.now();
+            }, true);
+            var guard = function (e) {
+                var now = Date.now();
+                if (now - wheelAt < 700 || now - moveAt > 150) {
+                    if (e.target && e.target.closest && e.target.closest('.activity--active')) e.stopPropagation();
+                }
+            };
+            document.addEventListener('mouseenter', guard, true);
+            document.addEventListener('mouseover', guard, true);
+
             var acc = 0, last = 0, stepAt = 0;
             document.addEventListener('wheel', function (e) {
                 var comp = compOf(e.target);
                 if (!comp) return;
                 e.preventDefault();
                 e.stopPropagation();
+                wheelAt = Date.now();
                 var k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;
                 var dx = e.deltaX * k, dy = e.deltaY * k;
                 if (e.shiftKey && !dx) { dx = dy; dy = 0; }
