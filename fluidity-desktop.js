@@ -8087,13 +8087,14 @@
             var body = sc.querySelector('.scroll__body');
             if (!body) return;
             var st = sc.fdGlide || (sc.fdGlide = { pos: 0, target: 0, raf: 0 });
+            // текущий сдвиг — из стиля, который ставят и Lampa, и мы
             var now = function () {
-                var m = getComputedStyle(body).transform;
-                if (!m || m === 'none') return 0;
-                var v = m.match(/matrix(3d)?\(([^)]+)\)/);
-                if (!v) return 0;
-                var n = v[2].split(',').map(parseFloat);
-                return v[1] ? (horiz ? n[12] : n[13]) : (horiz ? n[4] : n[5]);
+                var m = (body.style.transform || body.style.webkitTransform || '').match(/translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/);
+                if (m) return parseFloat(horiz ? m[1] : m[2]);
+                var t = getComputedStyle(body).transform;
+                if (!t || t === 'none') return 0;
+                var mm = new DOMMatrix(t);
+                return horiz ? mm.m41 : mm.m42;
             };
             var max = function () {
                 var size = horiz ? body.scrollWidth : body.scrollHeight;
@@ -8120,12 +8121,15 @@
                     if (horiz) { self.feed(sc); if (sc.fdRows) sc.fdRows(); }
                     return;
                 }
-                st.pos += d * 0.16;
+                // по времени, а не по кадрам: при редких кадрах движение не замедляется
+                var t = Date.now(), dt = Math.min(100, t - (st.t || t));
+                st.t = t;
+                st.pos += d * (1 - Math.exp(-(dt || 16) / 90));
                 set(st.pos);
                 if (Date.now() - (st.vis || 0) > 120) { st.vis = Date.now(); try { Lampa.Layer.visible(sc); } catch (e) { } if (horiz) self.feed(sc); }
                 st.raf = requestAnimationFrame(tick);
             };
-            if (!st.raf) st.raf = requestAnimationFrame(tick);
+            if (!st.raf) { st.t = Date.now(); st.raf = requestAnimationFrame(tick); }
         },
 
         // Lampa дорисовывает карточки ряда по мере того, как по нему идёт фокус. При прокрутке
