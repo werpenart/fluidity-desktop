@@ -8083,6 +8083,7 @@
         // Плавная прокрутка Lampa-прокрутки (она двигает содержимое сдвигом transform).
         // Цель копится от каждого щелчка, движение догоняет её с мягким торможением
         glide: function (sc, delta, horiz) {
+            var self = this;
             var body = sc.querySelector('.scroll__body');
             if (!body) return;
             var st = sc.fdGlide || (sc.fdGlide = { pos: 0, target: 0, raf: 0 });
@@ -8116,15 +8117,29 @@
                     try { Lampa.Layer.visible(sc); } catch (e) { }
                     try { if (sc.Scroll && sc.Scroll.onAnimateEnd) sc.Scroll.onAnimateEnd(); } catch (e) { }
                     try { if (sc.Scroll && sc.Scroll.onEnd && -st.pos >= max() - 400) sc.Scroll.onEnd(); } catch (e) { }
-                    if (horiz && sc.fdRows) sc.fdRows();
+                    if (horiz) { self.feed(sc); if (sc.fdRows) sc.fdRows(); }
                     return;
                 }
                 st.pos += d * 0.16;
                 set(st.pos);
-                if (Date.now() - (st.vis || 0) > 120) { st.vis = Date.now(); try { Lampa.Layer.visible(sc); } catch (e) { } }
+                if (Date.now() - (st.vis || 0) > 120) { st.vis = Date.now(); try { Lampa.Layer.visible(sc); } catch (e) { } if (horiz) self.feed(sc); }
                 st.raf = requestAnimationFrame(tick);
             };
             if (!st.raf) st.raf = requestAnimationFrame(tick);
+        },
+
+        // Lampa дорисовывает карточки ряда по мере того, как по нему идёт фокус. При прокрутке
+        // мышью фокус стоит на месте — просим её дорисовать карточки до видимой части
+        feed: function (sc) {
+            var ln = this.line(sc);
+            if (!ln || !sc.Scroll || !sc.Scroll.onScroll) return;
+            var cards = $(sc).find('.scroll__body').first().children('.card');
+            var right = sc.getBoundingClientRect().right, vis = 0;
+            cards.each(function (i) { if (this.getBoundingClientRect().left < right) vis = i; });
+            var it = ln.item, keep = it.active;
+            if (vis + 2 < cards.length) return;
+            try { it.active = Math.max(keep || 0, vis + 1); sc.Scroll.onScroll(); } catch (e) { }
+            it.active = keep;
         },
 
         // Шаг по ряду: фокус в этот ряд, затем на соседнюю карточку — как кнопка пульта.
