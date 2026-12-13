@@ -37,19 +37,7 @@ body.mobui svg { display: block; }
     transition: background-color 0.6s;
 }
 
-.mobui-bg__img {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100vh;
-    display: block;
-    opacity: 0;
-    transition: opacity 0.6s;
-    will-change: transform;
-}
 
-.mobui-bg__img.ready { opacity: 1; }
 
 .mobui-bg__overlay {
     position: absolute;
@@ -1897,13 +1885,6 @@ body.mobui .card .card__view {
     transition: transform 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-body.mobui .card.mobui-press .card__view,
-body.mobui .card.mobui-card-el.mobui-press .card__view {
-    transform: scale(1.04) !important;
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.48) !important;
-    z-index: 2;
-}
-
 /* Ряд прокручивается сам и обрезает всё, что выходит за его границы, — даём
    увеличенной карточке и её тени место сверху и снизу, не меняя раскладку */
 body.mobui .items-line .scroll--horizontal {
@@ -2561,8 +2542,7 @@ body.mobui-onl .mobui-ep--list .mobui-ep--seen .online-prestige__img > img { bor
 
 /* Серии без подложки ни в каком состоянии: отклик — на кадре, как у карточек на главной */
 body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep,
-body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active,
-body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep.mobui-press {
+body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep:active {
     border-color: transparent !important;
     background: none !important;
     -webkit-backdrop-filter: none;
@@ -2572,7 +2552,6 @@ body.mobui-onl .mobui-ep--list .online-prestige.mobui-ep.mobui-press {
 body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img,
 body.mobui-onl .mobui-ep--list .mobui-ep .online-prestige__img > img { border-radius: 8px; }
 
-/* Долгое нажатие: кадр чуть больше и с тенью — сейчас откроется меню действий */
 body.mobui-onl .mobui-ep .online-prestige__img {
     overflow: visible !important;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -2580,12 +2559,6 @@ body.mobui-onl .mobui-ep .online-prestige__img {
 }
 
 body.mobui-onl .mobui-ep .online-prestige__img > img { position: relative; z-index: 0; }
-body.mobui-onl .mobui-ep.mobui-press .online-prestige__img {
-    transform: scale(1.04);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.48);
-    z-index: 2;
-}
-
 body.mobui-onl .online-prestige.mobui-ep { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 /* ---------- Сетка (макет «Online - Cover (Grid)») ---------- */
@@ -2637,8 +2610,6 @@ body.mobui-onl .mobui-ep--grid .mobui-ep .online-prestige__img > img { border-ra
 .mobui-ep--grid .mobui-ep__head { align-items: center; }
 .mobui-ep--grid .mobui-ep__descr { font: 400 14px/20px var(--mu-sans); -webkit-line-clamp: 3; }
 
-/* Тень при удержании серии — мягче, чем у карточек на главной */
-body.mobui-onl .mobui-ep.mobui-press .online-prestige__img { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
 
 /* Шкала на кадре только у начатой серии — время над ней поднимается лишь тогда */
 .mobui-ep--grid .mobui-ep__ibar { position: relative; overflow: visible; }
@@ -3417,7 +3388,6 @@ body.mobui .activity--active.mobui-reveal { animation: mobui-page-in 0.22s cubic
 .mobui-online--full .mobui-online__descr { font-size: 14px; -webkit-line-clamp: 3; }
 .mobui-online--full.mobui-online--open .mobui-online__descr { -webkit-line-clamp: unset; }
 /* Сплошной фон под «Постером на всю ширину»: цвет нижнего края постера, затемнение 24% как в макете */
-.mobui-bg--solid .mobui-bg__img { opacity: 0 !important; }
 .mobui-bg--solid .mobui-bg__overlay { background-color: rgba(0, 0, 0, 0.24); }
 /* Шапка над «Постером на всю ширину» — стеклянная, как в макете */
 body.mobui-full-head .mobui-head {
