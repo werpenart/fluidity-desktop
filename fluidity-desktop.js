@@ -8110,6 +8110,18 @@
             if (dir > 0 && comp.active >= comp.items.length - 1) return;
             window.fdVert = Date.now();
             Lampa.Controller.move(dir > 0 ? 'down' : 'up');
+            // в конце уже загруженной страницы Lampa дорисовывает новые ряды после прокрутки —
+            // тогда доводим страницу, чтобы выбранный ряд встал под шапку
+            var fix = function () {
+                var it = comp.items[comp.active];
+                if (!it || it.fdHero) return;
+                var el = it.render(true), hb = $('.fd-head')[0];
+                if (!el || !hb) return;
+                var top = el.getBoundingClientRect().top, want = hb.getBoundingClientRect().bottom * 1.3;
+                if (Math.abs(top - want) > 40 && comp.active > 1) { try { comp.scroll.update(el); } catch (e) { } }
+            };
+            setTimeout(fix, 700);
+            setTimeout(fix, 1400);
         },
 
         // Плавная прокрутка Lampa-прокрутки (она двигает содержимое сдвигом transform).
