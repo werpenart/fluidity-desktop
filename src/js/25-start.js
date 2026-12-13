@@ -87,7 +87,7 @@
         // На компьютере Lampa должна вести себя как на телефоне (обычная прокрутка колесом и полосой
         // вместо «телевизионной», те же шторки) — на этом построены все модули Fluidity
         try {
-            if (!realPhone() && !window.fldesk_patched) {
+            if (!realPhone() && !window.fldesk_patched && localStorage.getItem('fldesk_native') !== '1') {
                 window.fldesk_patched = true;
                 var scr = Lampa.Platform.screen;
                 Lampa.Platform.screen = function (need) {
