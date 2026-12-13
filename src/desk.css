@@ -381,6 +381,9 @@ body.mobui .card.mobui-card-el.mobui-press .card__view {
 body.mobui .card.mobui-card-el.mobui-press .card__view { transform: none !important; box-shadow: 0 0 dk(8px) rgba(0, 0, 0, 0.32) !important; }
 /* Увеличена карточка в фокусе ряда (fd-cur): сначала первая, дальше — под мышью */
 body.mobui .card.mobui-card-el.fd-cur .card__view { transform: scale(1.0588) !important; }
+/* Карточка, на которой сейчас фокус пульта, — ещё и «приподнята» тенью (как на Apple TV),
+   чтобы отличалась от увеличенных карточек в других рядах */
+body.mobui .card.mobui-card-el.focus .card__view { box-shadow: 0 dk(24px) dk(56px) rgba(0, 0, 0, 0.72) !important; }
 body.mobui .card.mobui-card-el.focus .card__view::after,
 body.mobui .card.mobui-card-el.hover .card__view::after { border-color: rgba(255, 255, 255, 0.06); }
 
