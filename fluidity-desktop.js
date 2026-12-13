@@ -8096,10 +8096,13 @@
             var upd = function () {
                 prev.toggleClass('on', sc.scrollLeft > 4);
                 next.toggleClass('on', sc.scrollLeft < maxLeft() - 4);
-                var v = sc.querySelector('.card__view');
+                // Центр карточки считаем по самой карточке, а не по её увеличенной картинке:
+                // у увеличенной (в фокусе) рамка выше — стрелки прыгали вверх-вниз
+                var card = sc.querySelector('.scroll__body > .card'), v = card && card.querySelector('.card__view');
                 if (v) {
-                    var top = v.getBoundingClientRect().top - box[0].getBoundingClientRect().top + v.offsetHeight / 2;
-                    prev.add(next).css('top', top + 'px');
+                    var top = card.getBoundingClientRect().top - box[0].getBoundingClientRect().top + v.offsetTop + v.offsetHeight / 2;
+                    top = Math.round(top);
+                    if (top !== sc.fdArrTop) { sc.fdArrTop = top; prev.add(next).css('top', top + 'px'); }
                 }
             };
             sc.fdRows = upd;
