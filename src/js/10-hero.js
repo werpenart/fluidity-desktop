@@ -166,7 +166,7 @@
         restoreOrder: function (body) {
             if (!body.length) return;
             var cont = body.children('.mobui-own-continue').first();
-            if (!cont.length) cont = body.children('.items-line.mobui-line--wide').not('.mobui-hidden-line').first();
+            if (!cont.length) cont = body.children('.items-line.mobui-line--wide').not('.mobui-hidden-line, .mobui-line--promo').first();
             var il = body.children('.mobui-interested-line').first();
             var titles = ['title_now_watch', 'title_recomend_watch'].map(function (k) { return Lampa.Lang.translate(k); });
             var anchor = $();

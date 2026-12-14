@@ -2,8 +2,9 @@
     /* Пульт: телевизионная навигация Lampa по нашей главной               */
     /* ------------------------------------------------------------------ */
 
-    // Lampa работает в своём обычном режиме (телевизор/компьютер): фокус ведёт пульт, ряды
-    // и страница едут сами. Здесь — то, чего Lampa о нашем интерфейсе не знает:
+    // Lampa работает в своём обычном режиме (телевизор/компьютер): фокус ведёт пульт, колесо
+    // и мышь — её родной механикой, ряды и страница едут сами. Здесь — только то, чего Lampa
+    // о нашем интерфейсе не знает:
     //  • слайдер — первая «строка» главной: вниз — ряды, вверх — шапка, влево/вправо — кнопки,
     //    за краем кнопок — соседний слайд;
     //  • шапка — свои кнопки вместо кнопок Lampa;
@@ -64,7 +65,7 @@
                     else { Hero.go(hero, (hero.data('index') || 0) + 1); setTimeout(function () { pick(i); }, 30); }
                 },
                 up: function () { Lampa.Controller.toggle('head'); },
-                down: function () { window.fdVert = Date.now(); comp.emit('down'); },
+                down: function () { comp.emit('down'); },
                 back: function () { comp.emit('back'); }
             });
             Lampa.Controller.toggle('fd_hero');
@@ -80,27 +81,6 @@
                 Lampa.Controller.collectionSet(hero.find('.mobui-hero__slide.on'));
                 Lampa.Controller.collectionFocus(b[i], hero.find('.mobui-hero__slide.on'));
             } catch (e) { }
-        },
-
-        // Пульт: при переходе в ряд вверх/вниз фокус — на его первую карточку (ряд едет в начало).
-        // После возврата со страницы фильма фокус остаётся там, где был
-        firstCard: function (comp) {
-            if (!window.fdVertBound) {
-                window.fdVertBound = true;
-                document.addEventListener('keydown', function (e) {
-                    var c = e.keyCode;
-                    if (c === 38 || c === 40) window.fdVert = Date.now();
-                }, true);
-            }
-            (comp.items || []).forEach(function (it) {
-                if (it.fdHero || it.fdFirst) return;
-                it.fdFirst = true;
-                var orig = it.toggle;
-                it.toggle = function () {
-                    if (Date.now() - (window.fdVert || 0) < 400) it.last = null;
-                    return orig.apply(this, arguments);
-                };
-            });
         },
 
         // Порядок строк для пульта = порядок на экране: слайдер, «Продолжить просмотр», ряды.
@@ -131,7 +111,6 @@
             // скрытые строки — в конец, до них пульт не доходит (вниз упирается в последний видимый)
             var next = head.concat(vis);
             var same = next.length === items.length - hidden.length && next.every(function (it, i) { return items[i] === it; });
-            this.firstCard(comp);
             if (same && !hidden.length) return;
 
             var keep = hidden.filter(function (it) { return !it.fdHero; });
@@ -159,7 +138,6 @@
             sc.fdWrapped = true;
             var orig = sc.update;
             sc.update = function (elem, tocenter) {
-                if (Date.now() - (comp.fdMouse || 0) < 400) return;
                 try {
                     var el = elem instanceof jQuery ? elem[0] : elem;
                     var first = comp.items[1] && comp.items[1].render(true);
