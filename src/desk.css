@@ -551,12 +551,7 @@ body.mobui .mobui-bg__overlay { background-color: rgba(0, 0, 0, 0.24); }
 .fd-shelf:hover > .fd-rarr.on { opacity: 1; visibility: visible; transition: opacity 0.2s, visibility 0s, background 0.15s; }
 .fd-rarr:hover { background: rgba(41, 41, 41, 0.64); }
 
-/* ---------- Пульт: фокус и плавная прокрутка ---------- */
-
-/* Lampa листает ряды и страницу сдвигом — своя плавность вместо резкой */
-body.mobui .scroll > .scroll__content > .scroll__body:not(.notransition) {
-    transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
-}
+/* ---------- Пульт: фокус ---------- */
 
 /* Кнопки шапки и слайдера в фокусе (пульт или мышь) — белые, иконка и текст тёмные */
 .fd-hbtn.focus,
