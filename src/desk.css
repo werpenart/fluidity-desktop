@@ -57,6 +57,10 @@ body.mobui .activity__body > div > .scroll > .scroll__content { padding-bottom: 
 
 .fd-hbtn--text svg { width: dk(24px) !important; height: dk(24px) !important; }
 
+/* Главная: без «Назад» и разделителя перед ней */
+.fd-head--main .fd-head__back,
+.fd-head--main .fd-head__nav .fd-pill__div { display: none; }
+
 .fd-pill__div {
     flex-shrink: 0;
     width: 1px;

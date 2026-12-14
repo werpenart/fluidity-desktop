@@ -57,6 +57,17 @@
             }
 
             sync();
+
+            // На главной «Назад» не нужна — возвращаться некуда: прячем кнопку вместе с разделителем
+            var main = function () {
+                var a = null;
+                try { a = Lampa.Activity.active(); } catch (e) { }
+                self.el.toggleClass('fd-head--main', !!(a && a.component === 'main'));
+            };
+            Lampa.Listener.follow('activity', function (e) { if (e.type === 'start') main(); });
+            new MutationObserver(main).observe(title[0] || document.body, { childList: true, characterData: true, subtree: true });
+            main();
+
             this.updateProfile();
             this.updateBell();
 
