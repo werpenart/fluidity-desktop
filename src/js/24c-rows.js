@@ -101,6 +101,27 @@
             prev.on('click', function (e) { e.stopPropagation(); step(-1); });
             next.on('click', function (e) { e.stopPropagation(); step(1); });
 
+            // Колесо над рядом Lampa превращает в «влево/вправо» пульта. «Влево» с первой карточки
+            // у пульта открывает боковое меню — от колеса это ложное открытие. Колесо вверх
+            // на первой карточке ряда ничего не делает (пульт меню открывает, как раньше)
+            if (sc.Scroll && typeof sc.Scroll.onWheel === 'function' && !sc.Scroll.fdWheel) {
+                var wheel = sc.Scroll.onWheel;
+                sc.Scroll.fdWheel = true;
+                sc.Scroll.onWheel = function (step) {
+                    if (step < 0) {
+                        var cards = $(sc).find('.scroll__body').first().children('.card');
+                        var ln = self.line(sc);
+                        var own = ln && Lampa.Controller.own(ln.item);
+                        var at = cards.index(cards.filter('.focus')[0]);
+                        // ряд не в фокусе: Lampa сначала переведёт фокус на его карточку — на первую
+                        // (или ту, где был фокус) — и сразу «влево»; с первой это меню
+                        var last = ln && ln.item.last ? cards.index(ln.item.last) : 0;
+                        if ((own && at <= 0) || (!own && last <= 0)) return;
+                    }
+                    return wheel.apply(this, arguments);
+                };
+            }
+
             // ряд сдвинулся (пульт, колесо) — обновить стрелки
             var body = sc.querySelector('.scroll__body');
             if (body) body.addEventListener('transitionend', function () { sc.fdRows(); });
