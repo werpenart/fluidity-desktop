@@ -67,7 +67,7 @@
 
         hideDuplicates: function (body) {
             if (!body.children('.mobui-own-continue').length) return;
-            body.children('.items-line.mobui-line--wide').not('.mobui-own-continue').addClass('mobui-hidden-line');
+            body.children('.items-line.mobui-line--wide').not('.mobui-own-continue, .mobui-line--promo').addClass('mobui-hidden-line');
         },
 
         more: function (el) {
@@ -80,7 +80,7 @@
             var hero = body.children('.mobui-hero');
             if (!hero.length) return;
 
-            var wide = body.children('.items-line.mobui-line--wide').not('.mobui-hidden-line');
+            var wide = body.children('.items-line.mobui-line--wide').not('.mobui-hidden-line, .mobui-line--promo');
             if (!wide.length) return;
             // Переставляем, только если ряд не на месте: перенос элемента сбрасывает
             // прокрутку ряда вбок и перерисовку — ряды дёргались при каждом возврате на главную
@@ -109,7 +109,7 @@
                     // «Вы интересовались» — сразу на место, под «Продолжить просмотр»
                     if (tt && tt === t('interested')) {
                         el.classList.add('mobui-interested-line');
-                        var cont = $(el).parent().children('.mobui-own-continue, .items-line.mobui-line--wide').not('.mobui-hidden-line').first();
+                        var cont = $(el).parent().children('.mobui-own-continue, .items-line.mobui-line--wide').not('.mobui-hidden-line, .mobui-line--promo').first();
                         if (cont.length && cont.next()[0] !== el) $(el).insertAfter(cont);
                     }
                 }
@@ -165,6 +165,13 @@
             // карточку дважды (сначала постером, потом широкой): это и было дёрганье в «Продолжить»
             var lineEl = $(el).closest('.items-line')[0];
             var wide = !!lineEl && (lineEl.classList.contains('mobui-line--wide') || this.isWide(lineEl));
+            // Ряд, где Lampa сама рисует широкие карточки (например, «В высоком качестве» из CUB), —
+            // оформляем нашими широкими карточками. Отметка --promo: это не «Продолжить просмотр»,
+            // его не прячем и не переносим под слайдер
+            if (!wide && lineEl && el.classList.contains('card--wide')) {
+                lineEl.classList.add('mobui-line--wide', 'mobui-line--promo');
+                wide = true;
+            }
             el.mobui_wide = wide;
             var person = isPerson(data);
 

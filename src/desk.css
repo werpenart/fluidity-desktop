@@ -450,6 +450,8 @@ body.mobui .card.mobui-card-el .mobui-meta .mobui-sep { width: dk(4px); height: 
 body.mobui .mobui-line--wide .card.mobui-card-el { width: dk(440px) !important; }
 body.mobui .mobui-line--wide .card.mobui-card-el .card__view { height: dk(248px); }
 body.mobui .mobui-line--wide .card.mobui-card-el > :not(.card__view) { display: none !important; }
+/* Текст, который Lampa кладёт в свои широкие карточки, — у нас вместо него кадр с логотипом */
+body.mobui .mobui-line--wide .card.mobui-card-el .card__promo { display: none !important; }
 
 /* При наведении — только увеличение (440 → 460), без рамки */
 body.mobui .mobui-line--wide .card.mobui-card-el.fd-cur .card__view { transform: perspective(dk(1600px)) rotateX(var(--fd-rx, 0deg)) rotateY(var(--fd-ry, 0deg)) scale(1.04545) !important; }
