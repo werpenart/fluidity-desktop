@@ -192,14 +192,20 @@
                 $('.items-line .card.fd-cur').not(card).removeClass('fd-cur');
                 $(card).addClass('fd-cur');
             };
-            // Lampa ставит фокус классом focus (пульт, колесо, мышь) — следим за классом
+            // Lampa ставит фокус классом focus (пульт, колесо, мышь) — следим за классом.
+            // Реагируем только на карточку, которая фокус только что получила: если focus
+            // оказывался сразу у двух карточек, увеличение перекидывалось между ними без конца
+            // и страница зависала
             try {
                 new MutationObserver(function (list) {
+                    var got = null;
                     for (var i = 0; i < list.length; i++) {
-                        var el = list[i].target;
-                        if (el.classList && el.classList.contains('focus') && el.classList.contains('card') && !el.classList.contains('fd-cur') && el.closest('.items-line')) mark(el);
+                        var el = list[i].target, old = ' ' + (list[i].oldValue || '') + ' ';
+                        if (old.indexOf(' focus ') >= 0) continue;
+                        if (el.classList && el.classList.contains('focus') && el.classList.contains('card') && el.closest('.items-line')) got = el;
                     }
-                }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+                    if (got && !got.classList.contains('fd-cur')) mark(got);
+                }).observe(document.body, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class'] });
             } catch (e) { }
             // фокус ушёл из рядов (на слайдер, в шапку) — увеличенных карточек нет
             try {
